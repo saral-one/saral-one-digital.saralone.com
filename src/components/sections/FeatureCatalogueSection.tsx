@@ -30,17 +30,17 @@ export function FeatureCatalogueSection({
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold uppercase tracking-widest text-orange-600">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#7D8796]">
             {eyebrow}
           </p>
           <h2
             id="feature-catalogue-heading"
-            className="font-editorial mt-3 text-3xl font-bold tracking-tight text-[#0b1426] sm:text-4xl lg:text-[2.75rem]"
+            className="font-heading mt-3 text-3xl font-bold tracking-tight text-[#0A1F4D] sm:text-4xl lg:text-[2.75rem]"
           >
             {heading}{" "}
-            <span className="text-orange-500">{headingHighlight}</span>
+            <span className="text-[#102C68]">{headingHighlight}</span>
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
+          <p className="mt-4 text-base leading-relaxed text-[#4B5563] sm:text-lg">
             {description}
           </p>
         </div>
@@ -48,7 +48,7 @@ export function FeatureCatalogueSection({
         <div className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((feature, index) => (
             <RevealOnScroll key={feature.id} delayMs={(index % 4) * 60}>
-              <article className="group flex h-full flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-6 shadow-[0_2px_8px_-2px_rgba(11,20,38,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-orange-200 hover:shadow-[0_20px_40px_-15px_rgba(11,20,38,0.12)]">
+              <article className="group flex h-full flex-col justify-between rounded-[20px] border border-[#E8ECF3] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0A1F4D]/30 hover:shadow-[0_14px_36px_rgba(15,23,42,0.09)]">
                 <div>
                   <FeatureIllustration
                     illustrationKey={feature.illustration_key}
@@ -56,13 +56,13 @@ export function FeatureCatalogueSection({
                     title={feature.title}
                   />
 
-                  <p className="mt-6 text-[11px] font-bold uppercase tracking-widest text-orange-600">
+                  <p className="mt-6 text-[11px] font-semibold uppercase tracking-widest text-[#7D8796]">
                     {feature.category}
                   </p>
-                  <h3 className="font-editorial mt-1.5 text-xl font-bold leading-snug text-[#0b1426]">
+                  <h3 className="font-heading mt-1.5 text-xl font-bold leading-snug text-[#111827]">
                     {feature.title}
                   </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563]">
                     {feature.description}
                   </p>
                 </div>
@@ -70,7 +70,7 @@ export function FeatureCatalogueSection({
                 <div className="mt-6 pt-2">
                   <Link
                     href={`/features/${feature.slug}`}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0b1426] transition-colors group-hover:text-orange-600"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0A1F4D] transition-colors group-hover:text-[#102C68]"
                   >
                     <span>Explore</span>
                     <ArrowRight

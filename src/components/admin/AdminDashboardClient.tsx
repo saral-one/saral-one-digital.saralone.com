@@ -20,6 +20,7 @@ import {
   CheckCircle2,
   AlertCircle,
   ExternalLink,
+  Database,
 } from "lucide-react";
 import type {
   DemoEnquiryRecord,
@@ -30,6 +31,8 @@ import type {
   VideoRecord,
 } from "@/lib/db";
 import { parseVideoUrl } from "@/lib/video-url";
+import { BrandLogo } from "@/components/ui/BrandLogo";
+import { Button } from "@/components/ui/Button";
 
 type AdminTab =
   | "dashboard"
@@ -42,6 +45,7 @@ type AdminTab =
 
 interface AdminDashboardClientProps {
   adminEmail: string;
+  dbEngine: "mysql" | "sqlite";
   initialVideos: VideoRecord[];
   initialFeatures: FeatureRecord[];
   initialSections: SiteSectionRecord[];
@@ -52,6 +56,7 @@ interface AdminDashboardClientProps {
 
 export function AdminDashboardClient({
   adminEmail,
+  dbEngine,
   initialVideos,
   initialFeatures,
   initialSections,
@@ -226,10 +231,7 @@ export function AdminDashboardClient({
     }
   }
 
-  async function handleUploadImage(
-    file: File,
-    onUrl: (url: string) => void
-  ) {
+  async function handleUploadImage(file: File, onUrl: (url: string) => void) {
     setNotice(null);
     const fd = new FormData();
     fd.append("file", file);
@@ -249,6 +251,16 @@ export function AdminDashboardClient({
       setMedia((prev) => [data.asset!, ...prev]);
     }
     setNotice({ type: "ok", text: `Uploaded ${file.name}` });
+  }
+
+  async function handleDeleteMedia(asset: MediaAssetRecord) {
+    const res = await fetch(`/api/admin/upload?id=${encodeURIComponent(asset.id)}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      setMedia((prev) => prev.filter((m) => m.id !== asset.id));
+      setNotice({ type: "ok", text: `Deleted ${asset.filename}` });
+    }
   }
 
   async function handleSaveFeature(e: React.FormEvent) {
@@ -349,857 +361,880 @@ export function AdminDashboardClient({
   ).length;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Top Bar */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center">
+    <div className="flex min-h-[calc(100vh-4rem)] flex-col bg-white lg:flex-row">
+      {/* Midnight Navy Sidebar */}
+      <aside className="flex w-full shrink-0 flex-col justify-between bg-[#0A1F4D] p-5 text-white lg:w-64 lg:p-6">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-orange-600">
+          <BrandLogo variant="dark" showProductLabel={false} />
+          <p className="mt-2 text-[11px] font-semibold uppercase tracking-widest text-slate-300">
             Saral Digital CMS
           </p>
-          <h1 className="font-editorial text-2xl font-bold text-[#0b1426]">
-            Admin Management Console
-          </h1>
-          <p className="text-xs text-slate-500">Signed in as {adminEmail}</p>
-        </div>
 
-        <div className="flex items-center gap-3">
-          <a
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-          >
-            <span>View Public Site</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </a>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0b1426] px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>Sign Out</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Status Notice */}
-      {notice && (
-        <div
-          role="status"
-          className={`mt-4 flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium ${
-            notice.type === "ok"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-              : "border-red-200 bg-red-50 text-red-900"
-          }`}
-        >
-          {notice.type === "ok" ? (
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
-          ) : (
-            <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
-          )}
-          <span>{notice.text}</span>
-        </div>
-      )}
-
-      {/* Navigation Tabs */}
-      <div className="mt-6 flex gap-2 overflow-x-auto pb-2">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const active = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setActiveTab(item.id)}
-              className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors ${
-                active
-                  ? "bg-orange-500 text-white shadow-sm"
-                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Tab Content */}
-      <div className="mt-6">
-        {activeTab === "dashboard" && (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { label: "Published Videos", value: publishedVideosCount },
-              { label: "Draft Videos", value: draftVideosCount },
-              { label: "Total Feature Cards", value: features.length },
-              { label: "Published Features", value: publishedFeaturesCount },
-            ].map((stat) => (
-              <div
-                key={stat.label}
-                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-              >
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  {stat.label}
-                </p>
-                <p className="font-editorial mt-2 text-4xl font-bold text-[#0b1426]">
-                  {stat.value}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {activeTab === "videos" && (
-          <div className="grid gap-8 lg:grid-cols-12">
-            {/* Add / Edit Video Form */}
-            <form
-              onSubmit={handleSaveVideo}
-              className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5"
-            >
-              <div className="flex items-center justify-between">
-                <h2 className="font-editorial text-lg font-bold text-[#0b1426]">
-                  {editingVideoId ? "Edit Video" : "Add New Video"}
-                </h2>
-                {editingVideoId && (
-                  <button
-                    type="button"
-                    onClick={resetVideoForm}
-                    className="text-xs font-semibold text-slate-500 hover:text-slate-800"
-                  >
-                    Cancel Edit
-                  </button>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700">
-                  Video URL (YouTube or Instagram) *
-                </label>
-                <input
-                  type="url"
-                  required
-                  value={videoUrl}
-                  onChange={(e) => setVideoUrl(e.target.value)}
-                  placeholder="https://youtube.com/watch?v=... or https://instagram.com/reel/..."
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-orange-500 focus:outline-none"
-                />
-                {detectedUrl && (
-                  <p
-                    className={`mt-1 text-xs font-medium ${
-                      detectedUrl.valid ? "text-emerald-700" : "text-red-600"
-                    }`}
-                  >
-                    {detectedUrl.valid
-                      ? `Detected platform: ${detectedUrl.platform?.toUpperCase()}`
-                      : detectedUrl.error}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700">
-                  Video Title *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={videoTitle}
-                  onChange={(e) => setVideoTitle(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-orange-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700">
-                  SEO Title (optional)
-                </label>
-                <input
-                  type="text"
-                  value={videoSeoTitle}
-                  onChange={(e) => setVideoSeoTitle(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-orange-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700">
-                  Description
-                </label>
-                <textarea
-                  rows={2}
-                  value={videoDesc}
-                  onChange={(e) => setVideoDesc(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-orange-500 focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700">
-                    Category
-                  </label>
-                  <input
-                    type="text"
-                    value={videoCategory}
-                    onChange={(e) => setVideoCategory(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700">
-                    Duration (optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={videoDuration}
-                    onChange={(e) => setVideoDuration(e.target.value)}
-                    placeholder="e.g., 2:15"
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700">
-                  Thumbnail URL (auto-filled for YouTube or upload below)
-                </label>
-                <div className="mt-1 flex gap-2">
-                  <input
-                    type="text"
-                    value={videoThumb}
-                    onChange={(e) => setVideoThumb(e.target.value)}
-                    placeholder={detectedUrl?.autoThumbnailUrl || "/uploads/..."}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                  <label className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                    <Upload className="h-3.5 w-3.5" />
-                    <span>Upload</span>
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp,image/avif"
-                      className="hidden"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) handleUploadImage(f, setVideoThumb);
-                      }}
-                    />
-                  </label>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700">
-                    Display Order
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    value={videoOrder}
-                    onChange={(e) => setVideoOrder(Number(e.target.value))}
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700">
-                    Status
-                  </label>
-                  <select
-                    value={videoStatus}
-                    onChange={(e) =>
-                      setVideoStatus(e.target.value as "published" | "draft")
-                    }
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  >
-                    <option value="published">Published</option>
-                    <option value="draft">Draft</option>
-                  </select>
-                </div>
-              </div>
-
-              <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={videoFeatured}
-                  onChange={(e) => setVideoFeatured(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-orange-500"
-                />
-                <span>Featured video</span>
-              </label>
-
-              {detectedUrl?.valid && detectedUrl.embedUrl && (
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    Embed Preview
-                  </p>
-                  <div className="aspect-video overflow-hidden rounded-lg bg-black">
-                    <iframe
-                      src={detectedUrl.embedUrl}
-                      title="Embed preview"
-                      className="h-full w-full border-0"
-                    />
-                  </div>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={savingVideo}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3 text-sm font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
-              >
-                <Plus className="h-4 w-4" />
-                <span>
-                  {savingVideo
-                    ? "Saving..."
-                    : editingVideoId
-                      ? "Update Video"
-                      : "Save Video"}
-                </span>
-              </button>
-            </form>
-
-            {/* Video List */}
-            <div className="space-y-4 lg:col-span-7">
-              <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-                <input
-                  type="search"
-                  placeholder="Search videos..."
-                  value={videoSearch}
-                  onChange={(e) => setVideoSearch(e.target.value)}
-                  className="rounded-xl border border-slate-200 px-3 py-2 text-sm sm:w-64"
-                />
-                <select
-                  value={videoFilterCat}
-                  onChange={(e) => setVideoFilterCat(e.target.value)}
-                  className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
+          <nav aria-label="Admin Navigation" className="mt-7 flex gap-1.5 overflow-x-auto lg:flex-col">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`inline-flex shrink-0 items-center gap-2.5 rounded-[12px] px-3.5 py-2.5 text-xs font-semibold transition-colors ${
+                    active
+                      ? "bg-white text-[#0A1F4D]"
+                      : "text-slate-200 hover:bg-white/10 hover:text-white"
+                  }`}
                 >
-                  {videoCategories.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
 
-              {filteredVideos.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
-                  No videos found. Add a YouTube or Instagram video URL on the
-                  left to publish it.
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {filteredVideos.map((v) => (
-                    <div
-                      key={v.id}
-                      className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center"
-                    >
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-                              v.status === "published"
-                                ? "bg-emerald-50 text-emerald-700"
-                                : "bg-slate-100 text-slate-600"
-                            }`}
-                          >
-                            {v.status}
-                          </span>
-                          <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-bold uppercase text-orange-700">
-                            {v.platform}
-                          </span>
-                          <span className="text-xs text-slate-500">
-                            Order: {v.display_order}
-                          </span>
-                        </div>
-                        <p className="mt-1.5 truncate font-semibold text-[#0b1426]">
-                          {v.title}
-                        </p>
-                        <p className="truncate text-xs text-slate-500">
-                          {v.video_url}
-                        </p>
-                      </div>
+        <div className="mt-6 hidden border-t border-white/15 pt-5 lg:block">
+          <div className="flex items-center gap-2 text-[11px] text-slate-300">
+            <Database className="h-3.5 w-3.5" />
+            <span>
+              {dbEngine === "mysql" ? "Hostinger MySQL" : "Local SQLite Dev"}
+            </span>
+          </div>
+          <p className="mt-1 truncate text-xs text-slate-400">{adminEmail}</p>
+        </div>
+      </aside>
 
-                      <div className="flex shrink-0 items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleVideoStatus(v)}
-                          title={
-                            v.status === "published" ? "Unpublish" : "Publish"
-                          }
-                          className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
-                        >
-                          {v.status === "published" ? (
-                            <EyeOff className="h-4 w-4" />
-                          ) : (
-                            <Eye className="h-4 w-4" />
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => startEditVideo(v)}
-                          title="Edit"
-                          className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
-                        >
-                          <Edit3 className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteVideo(v)}
-                          title="Delete"
-                          className="rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+      {/* Main White Content Area */}
+      <div className="flex-1 bg-white p-5 sm:p-8">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#E8ECF3] pb-5 sm:flex-row sm:items-center">
+          <div>
+            <h1 className="font-heading text-2xl font-bold text-[#111827]">
+              {navItems.find((n) => n.id === activeTab)?.label}
+            </h1>
+            <p className="mt-0.5 text-xs text-[#7D8796]">
+              Manage Saral Digital content for digital.saralone.com
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#E8ECF3] bg-[#F7F9FC] px-3.5 py-2 text-xs font-semibold text-[#111827] hover:bg-[#E8ECF3]"
+            >
+              <span>View Public Site</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+            <Button type="button" variant="secondary" size="sm" onClick={handleLogout}>
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Sign Out</span>
+            </Button>
+          </div>
+        </div>
+
+        {notice && (
+          <div
+            role="status"
+            className={`mt-5 flex items-center gap-2 rounded-[14px] border px-4 py-3 text-sm font-medium ${
+              notice.type === "ok"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                : "border-red-200 bg-red-50 text-red-900"
+            }`}
+          >
+            {notice.type === "ok" ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
+            ) : (
+              <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
+            )}
+            <span>{notice.text}</span>
           </div>
         )}
 
-        {activeTab === "features" && (
-          <div className="grid gap-8 lg:grid-cols-12">
-            <div className="space-y-3 lg:col-span-7">
-              {features.map((f) => (
+        <div className="mt-6">
+          {activeTab === "dashboard" && (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                { label: "Published Videos", value: publishedVideosCount },
+                { label: "Draft Videos", value: draftVideosCount },
+                { label: "Total Feature Cards", value: features.length },
+                { label: "Published Features", value: publishedFeaturesCount },
+              ].map((stat) => (
                 <div
-                  key={f.id}
-                  className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center"
+                  key={stat.label}
+                  className="rounded-[20px] border border-[#E8ECF3] bg-[#F7F9FC] p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)]"
                 >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-                          f.status === "published"
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-slate-100 text-slate-600"
-                        }`}
-                      >
-                        {f.status}
-                      </span>
-                      <span className="text-[11px] font-bold uppercase text-orange-600">
-                        {f.category}
-                      </span>
-                      {!f.is_verified_capability && (
-                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
-                          Requires Capability Confirmation
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-1 font-semibold text-[#0b1426]">
-                      {f.title}
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-600">
-                      {f.description}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setEditingFeature(f)}
-                    className="shrink-0 rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                  >
-                    Edit Card
-                  </button>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#7D8796]">
+                    {stat.label}
+                  </p>
+                  <p className="font-heading mt-2 text-4xl font-bold text-[#0A1F4D]">
+                    {stat.value}
+                  </p>
                 </div>
               ))}
             </div>
+          )}
 
-            <div className="lg:col-span-5">
-              {editingFeature ? (
-                <form
-                  onSubmit={handleSaveFeature}
-                  className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-                >
-                  <h2 className="font-editorial text-lg font-bold text-[#0b1426]">
-                    Edit Feature: {editingFeature.slug}
-                  </h2>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700">
-                      Category Label
-                    </label>
-                    <input
-                      type="text"
-                      value={editingFeature.category}
-                      onChange={(e) =>
-                        setEditingFeature({
-                          ...editingFeature,
-                          category: e.target.value,
-                        })
-                      }
-                      className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700">
-                      Heading
-                    </label>
-                    <input
-                      type="text"
-                      value={editingFeature.title}
-                      onChange={(e) =>
-                        setEditingFeature({
-                          ...editingFeature,
-                          title: e.target.value,
-                        })
-                      }
-                      className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700">
-                      Description
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={editingFeature.description}
-                      onChange={(e) =>
-                        setEditingFeature({
-                          ...editingFeature,
-                          description: e.target.value,
-                        })
-                      }
-                      className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700">
-                        Display Order
-                      </label>
-                      <input
-                        type="number"
-                        value={editingFeature.display_order}
-                        onChange={(e) =>
-                          setEditingFeature({
-                            ...editingFeature,
-                            display_order: Number(e.target.value),
-                          })
-                        }
-                        className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700">
-                        Status
-                      </label>
-                      <select
-                        value={editingFeature.status}
-                        onChange={(e) =>
-                          setEditingFeature({
-                            ...editingFeature,
-                            status: e.target.value as "published" | "draft",
-                          })
-                        }
-                        className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                      >
-                        <option value="published">Published</option>
-                        <option value="draft">Draft</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <label className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
-                    <input
-                      type="checkbox"
-                      checked={editingFeature.is_verified_capability}
-                      onChange={(e) =>
-                        setEditingFeature({
-                          ...editingFeature,
-                          is_verified_capability: e.target.checked,
-                        })
-                      }
-                      className="mt-0.5 h-4 w-4 rounded border-slate-300"
-                    />
-                    <span>
-                      I confirm this capability is genuinely supported in Saral
-                      Digital (required before publishing).
-                    </span>
-                  </label>
-
-                  <div className="flex gap-2">
-                    <button
-                      type="submit"
-                      className="flex-1 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-600"
-                    >
-                      Save Feature
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEditingFeature(null)}
-                      className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </form>
-              ) : (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-                  Select a feature card on the left to edit its copy, order, or
-                  publish status.
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {activeTab === "sections" && (
-          <div className="grid gap-6 md:grid-cols-2">
-            {sections.map((section) => (
-              <div
-                key={section.key}
-                className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+          {activeTab === "videos" && (
+            <div className="grid gap-8 lg:grid-cols-12">
+              <form
+                onSubmit={handleSaveVideo}
+                className="space-y-4 rounded-[20px] border border-[#E8ECF3] bg-[#F7F9FC] p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] lg:col-span-5"
               >
                 <div className="flex items-center justify-between">
-                  <h2 className="font-editorial text-lg font-bold capitalize text-[#0b1426]">
-                    {section.key.replace("_", " ")}
+                  <h2 className="font-heading text-lg font-bold text-[#111827]">
+                    {editingVideoId ? "Edit Video" : "Add New Video"}
                   </h2>
-                  <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-                    <input
-                      type="checkbox"
-                      checked={section.is_visible}
-                      onChange={(e) =>
-                        setSections((prev) =>
-                          prev.map((s) =>
-                            s.key === section.key
-                              ? { ...s, is_visible: e.target.checked }
-                              : s
-                          )
-                        )
-                      }
-                    />
-                    Visible
-                  </label>
+                  {editingVideoId && (
+                    <button
+                      type="button"
+                      onClick={resetVideoForm}
+                      className="text-xs font-semibold text-[#7D8796] hover:text-[#111827]"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700">
-                    Heading
+                  <label className="block text-xs font-semibold text-[#111827]">
+                    Video URL (YouTube or Instagram) *
+                  </label>
+                  <input
+                    type="url"
+                    required
+                    value={videoUrl}
+                    onChange={(e) => setVideoUrl(e.target.value)}
+                    placeholder="https://youtube.com/watch?v=... or https://instagram.com/reel/..."
+                    className="mt-1 w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm focus:border-[#0A1F4D] focus:outline-none"
+                  />
+                  {detectedUrl && (
+                    <p
+                      className={`mt-1 text-xs font-medium ${
+                        detectedUrl.valid ? "text-emerald-700" : "text-red-600"
+                      }`}
+                    >
+                      {detectedUrl.valid
+                        ? `Detected platform: ${detectedUrl.platform?.toUpperCase()}`
+                        : detectedUrl.error}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#111827]">
+                    Video Title *
                   </label>
                   <input
                     type="text"
-                    value={section.heading}
-                    onChange={(e) =>
-                      setSections((prev) =>
-                        prev.map((s) =>
-                          s.key === section.key
-                            ? { ...s, heading: e.target.value }
-                            : s
-                        )
-                      )
-                    }
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    required
+                    value={videoTitle}
+                    onChange={(e) => setVideoTitle(e.target.value)}
+                    className="mt-1 w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm focus:border-[#0A1F4D] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700">
-                    Orange Highlight Words
+                  <label className="block text-xs font-semibold text-[#111827]">
+                    SEO Title (optional)
                   </label>
                   <input
                     type="text"
-                    value={section.heading_highlight}
-                    onChange={(e) =>
-                      setSections((prev) =>
-                        prev.map((s) =>
-                          s.key === section.key
-                            ? { ...s, heading_highlight: e.target.value }
-                            : s
-                        )
-                      )
-                    }
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    value={videoSeoTitle}
+                    onChange={(e) => setVideoSeoTitle(e.target.value)}
+                    className="mt-1 w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm focus:border-[#0A1F4D] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700">
+                  <label className="block text-xs font-semibold text-[#111827]">
                     Description
                   </label>
                   <textarea
                     rows={2}
-                    value={section.description}
-                    onChange={(e) =>
-                      setSections((prev) =>
-                        prev.map((s) =>
-                          s.key === section.key
-                            ? { ...s, description: e.target.value }
-                            : s
-                        )
-                      )
-                    }
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    value={videoDesc}
+                    onChange={(e) => setVideoDesc(e.target.value)}
+                    className="mt-1 w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm focus:border-[#0A1F4D] focus:outline-none"
                   />
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleSaveSection(section)}
-                  className="rounded-xl bg-[#0b1426] px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-                >
-                  Save Section
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {activeTab === "media" && (
-          <div className="space-y-6">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="font-editorial text-lg font-bold text-[#0b1426]">
-                Upload Media Asset
-              </h2>
-              <p className="mt-1 text-xs text-slate-500">
-                Supports JPG, PNG, WebP, and AVIF up to 2 MB.
-              </p>
-              <label className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-xs font-semibold text-white hover:bg-orange-600">
-                <Upload className="h-4 w-4" />
-                <span>Choose Image</span>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/avif"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) handleUploadImage(f, () => {});
-                  }}
-                />
-              </label>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {media.map((asset) => (
-                <div
-                  key={asset.id}
-                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={asset.url}
-                    alt={asset.alt_text}
-                    className="aspect-video w-full object-cover"
-                  />
-                  <div className="p-3">
-                    <p className="truncate text-xs font-semibold text-slate-900">
-                      {asset.filename}
-                    </p>
-                    <p className="mt-1 truncate font-mono text-[11px] text-slate-500">
-                      {asset.url}
-                    </p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#111827]">
+                      Category
+                    </label>
+                    <input
+                      type="text"
+                      value={videoCategory}
+                      onChange={(e) => setVideoCategory(e.target.value)}
+                      className="mt-1 w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm"
+                    />
                   </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#111827]">
+                      Duration (optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={videoDuration}
+                      onChange={(e) => setVideoDuration(e.target.value)}
+                      placeholder="e.g., 2:15"
+                      className="mt-1 w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#111827]">
+                    Thumbnail URL (auto-filled for YouTube or upload)
+                  </label>
+                  <div className="mt-1 flex gap-2">
+                    <input
+                      type="text"
+                      value={videoThumb}
+                      onChange={(e) => setVideoThumb(e.target.value)}
+                      placeholder={
+                        detectedUrl?.autoThumbnailUrl || "/api/media/..."
+                      }
+                      className="w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm"
+                    />
+                    <label className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-[12px] border border-[#E8ECF3] bg-white px-3 py-2 text-xs font-semibold text-[#0A1F4D] hover:bg-[#EEF2FA]">
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>Upload</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/avif"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) handleUploadImage(f, setVideoThumb);
+                        }}
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#111827]">
+                      Display Order
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={videoOrder}
+                      onChange={(e) => setVideoOrder(Number(e.target.value))}
+                      className="mt-1 w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#111827]">
+                      Status
+                    </label>
+                    <select
+                      value={videoStatus}
+                      onChange={(e) =>
+                        setVideoStatus(e.target.value as "published" | "draft")
+                      }
+                      className="mt-1 w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm"
+                    >
+                      <option value="published">Published</option>
+                      <option value="draft">Draft</option>
+                    </select>
+                  </div>
+                </div>
+
+                <label className="flex items-center gap-2 text-xs font-semibold text-[#111827]">
+                  <input
+                    type="checkbox"
+                    checked={videoFeatured}
+                    onChange={(e) => setVideoFeatured(e.target.checked)}
+                    className="h-4 w-4 rounded border-[#E8ECF3]"
+                  />
+                  <span>Featured video</span>
+                </label>
+
+                {detectedUrl?.valid && detectedUrl.embedUrl && (
+                  <div className="rounded-[14px] border border-[#E8ECF3] bg-white p-3">
+                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#7D8796]">
+                      Embed Preview
+                    </p>
+                    <div className="aspect-video overflow-hidden rounded-[10px] bg-black">
+                      <iframe
+                        src={detectedUrl.embedUrl}
+                        title="Embed preview"
+                        className="h-full w-full border-0"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="md"
+                  loading={savingVideo}
+                  className="w-full"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>{editingVideoId ? "Update Video" : "Save Video"}</span>
+                </Button>
+              </form>
+
+              <div className="space-y-4 lg:col-span-7">
+                <div className="flex flex-col gap-3 rounded-[20px] border border-[#E8ECF3] bg-[#F7F9FC] p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <input
+                    type="search"
+                    placeholder="Search videos..."
+                    value={videoSearch}
+                    onChange={(e) => setVideoSearch(e.target.value)}
+                    className="rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm sm:w-64"
+                  />
+                  <select
+                    value={videoFilterCat}
+                    onChange={(e) => setVideoFilterCat(e.target.value)}
+                    className="rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm"
+                  >
+                    {videoCategories.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {filteredVideos.length === 0 ? (
+                  <div className="rounded-[20px] border border-dashed border-[#E8ECF3] bg-[#F7F9FC] p-10 text-center text-sm text-[#7D8796]">
+                    No videos found. Add a YouTube or Instagram video URL on the
+                    left to publish it.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {filteredVideos.map((v) => (
+                      <div
+                        key={v.id}
+                        className="flex flex-col justify-between gap-4 rounded-[20px] border border-[#E8ECF3] bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.04)] sm:flex-row sm:items-center"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`rounded-[8px] px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                v.status === "published"
+                                  ? "bg-emerald-50 text-emerald-700"
+                                  : "bg-[#F7F9FC] text-[#7D8796]"
+                              }`}
+                            >
+                              {v.status}
+                            </span>
+                            <span className="rounded-[8px] bg-[#EEF2FA] px-2 py-0.5 text-[10px] font-bold uppercase text-[#0A1F4D]">
+                              {v.platform}
+                            </span>
+                            <span className="text-xs text-[#7D8796]">
+                              Order: {v.display_order}
+                            </span>
+                          </div>
+                          <p className="mt-1.5 truncate font-semibold text-[#111827]">
+                            {v.title}
+                          </p>
+                          <p className="truncate text-xs text-[#7D8796]">
+                            {v.video_url}
+                          </p>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleVideoStatus(v)}
+                            title={
+                              v.status === "published" ? "Unpublish" : "Publish"
+                            }
+                            className="rounded-[12px] border border-[#E8ECF3] p-2 text-[#4B5563] hover:bg-[#F7F9FC]"
+                          >
+                            {v.status === "published" ? (
+                              <EyeOff className="h-4 w-4" />
+                            ) : (
+                              <Eye className="h-4 w-4" />
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => startEditVideo(v)}
+                            title="Edit"
+                            className="rounded-[12px] border border-[#E8ECF3] p-2 text-[#4B5563] hover:bg-[#F7F9FC]"
+                          >
+                            <Edit3 className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteVideo(v)}
+                            title="Delete"
+                            className="rounded-[12px] border border-red-200 p-2 text-red-600 hover:bg-red-50"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {activeTab === "features" && (
+            <div className="grid gap-8 lg:grid-cols-12">
+              <div className="space-y-3 lg:col-span-7">
+                {features.map((f) => (
+                  <div
+                    key={f.id}
+                    className="flex flex-col justify-between gap-3 rounded-[20px] border border-[#E8ECF3] bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.04)] sm:flex-row sm:items-center"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`rounded-[8px] px-2 py-0.5 text-[10px] font-bold uppercase ${
+                            f.status === "published"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : "bg-[#F7F9FC] text-[#7D8796]"
+                          }`}
+                        >
+                          {f.status}
+                        </span>
+                        <span className="text-[11px] font-semibold uppercase text-[#7D8796]">
+                          {f.category}
+                        </span>
+                        {!f.is_verified_capability && (
+                          <span className="rounded-[8px] bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                            Requires Capability Confirmation
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 font-semibold text-[#111827]">
+                        {f.title}
+                      </p>
+                      <p className="mt-0.5 text-xs text-[#4B5563]">
+                        {f.description}
+                      </p>
+                    </div>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setEditingFeature(f)}
+                    >
+                      Edit Card
+                    </Button>
+                  </div>
+                ))}
+              </div>
+
+              <div className="lg:col-span-5">
+                {editingFeature ? (
+                  <form
+                    onSubmit={handleSaveFeature}
+                    className="space-y-4 rounded-[20px] border border-[#E8ECF3] bg-[#F7F9FC] p-6"
+                  >
+                    <h2 className="font-heading text-lg font-bold text-[#111827]">
+                      Edit Feature: {editingFeature.slug}
+                    </h2>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#111827]">
+                        Category Label
+                      </label>
+                      <input
+                        type="text"
+                        value={editingFeature.category}
+                        onChange={(e) =>
+                          setEditingFeature({
+                            ...editingFeature,
+                            category: e.target.value,
+                          })
+                        }
+                        className="mt-1 w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#111827]">
+                        Heading
+                      </label>
+                      <input
+                        type="text"
+                        value={editingFeature.title}
+                        onChange={(e) =>
+                          setEditingFeature({
+                            ...editingFeature,
+                            title: e.target.value,
+                          })
+                        }
+                        className="mt-1 w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#111827]">
+                        Description
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={editingFeature.description}
+                        onChange={(e) =>
+                          setEditingFeature({
+                            ...editingFeature,
+                            description: e.target.value,
+                          })
+                        }
+                        className="mt-1 w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-semibold text-[#111827]">
+                          Display Order
+                        </label>
+                        <input
+                          type="number"
+                          value={editingFeature.display_order}
+                          onChange={(e) =>
+                            setEditingFeature({
+                              ...editingFeature,
+                              display_order: Number(e.target.value),
+                            })
+                          }
+                          className="mt-1 w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-[#111827]">
+                          Status
+                        </label>
+                        <select
+                          value={editingFeature.status}
+                          onChange={(e) =>
+                            setEditingFeature({
+                              ...editingFeature,
+                              status: e.target.value as "published" | "draft",
+                            })
+                          }
+                          className="mt-1 w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm"
+                        >
+                          <option value="published">Published</option>
+                          <option value="draft">Draft</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <label className="flex items-start gap-2 rounded-[14px] border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+                      <input
+                        type="checkbox"
+                        checked={editingFeature.is_verified_capability}
+                        onChange={(e) =>
+                          setEditingFeature({
+                            ...editingFeature,
+                            is_verified_capability: e.target.checked,
+                          })
+                        }
+                        className="mt-0.5 h-4 w-4 rounded border-[#E8ECF3]"
+                      />
+                      <span>
+                        I confirm this capability is genuinely supported in
+                        Saral Digital (required before publishing).
+                      </span>
+                    </label>
+
+                    <div className="flex gap-2">
+                      <Button type="submit" variant="primary" size="md" className="flex-1">
+                        Save Feature
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="md"
+                        onClick={() => setEditingFeature(null)}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </form>
+                ) : (
+                  <div className="rounded-[20px] border border-dashed border-[#E8ECF3] bg-[#F7F9FC] p-8 text-center text-sm text-[#7D8796]">
+                    Select a feature card on the left to edit its copy, order,
+                    or publish status.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {activeTab === "sections" && (
+            <div className="grid gap-6 md:grid-cols-2">
+              {sections.map((section) => (
+                <div
+                  key={section.key}
+                  className="space-y-3 rounded-[20px] border border-[#E8ECF3] bg-[#F7F9FC] p-6"
+                >
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-heading text-lg font-bold capitalize text-[#111827]">
+                      {section.key.replace("_", " ")}
+                    </h2>
+                    <label className="flex items-center gap-2 text-xs font-semibold text-[#111827]">
+                      <input
+                        type="checkbox"
+                        checked={section.is_visible}
+                        onChange={(e) =>
+                          setSections((prev) =>
+                            prev.map((s) =>
+                              s.key === section.key
+                                ? { ...s, is_visible: e.target.checked }
+                                : s
+                            )
+                          )
+                        }
+                      />
+                      Visible
+                    </label>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#111827]">
+                      Heading
+                    </label>
+                    <input
+                      type="text"
+                      value={section.heading}
+                      onChange={(e) =>
+                        setSections((prev) =>
+                          prev.map((s) =>
+                            s.key === section.key
+                              ? { ...s, heading: e.target.value }
+                              : s
+                          )
+                        )
+                      }
+                      className="mt-1 w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#111827]">
+                      Highlighted Words
+                    </label>
+                    <input
+                      type="text"
+                      value={section.heading_highlight}
+                      onChange={(e) =>
+                        setSections((prev) =>
+                          prev.map((s) =>
+                            s.key === section.key
+                              ? { ...s, heading_highlight: e.target.value }
+                              : s
+                          )
+                        )
+                      }
+                      className="mt-1 w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#111827]">
+                      Description
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={section.description}
+                      onChange={(e) =>
+                        setSections((prev) =>
+                          prev.map((s) =>
+                            s.key === section.key
+                              ? { ...s, description: e.target.value }
+                              : s
+                          )
+                        )
+                      }
+                      className="mt-1 w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm"
+                    />
+                  </div>
+
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    onClick={() => handleSaveSection(section)}
+                  >
+                    Save Section
+                  </Button>
                 </div>
               ))}
             </div>
-          </div>
-        )}
+          )}
 
-        {activeTab === "seo" && (
-          <div className="grid gap-6 md:grid-cols-3">
-            {seoList.map((item) => (
-              <div
-                key={item.page_key}
-                className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-              >
-                <h2 className="font-editorial text-lg font-bold uppercase text-[#0b1426]">
-                  {item.page_key} Page
+          {activeTab === "media" && (
+            <div className="space-y-6">
+              <div className="rounded-[20px] border border-[#E8ECF3] bg-[#F7F9FC] p-6">
+                <h2 className="font-heading text-lg font-bold text-[#111827]">
+                  Upload Media Asset (Hostinger Storage)
                 </h2>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700">
-                    Meta Title
-                  </label>
+                <p className="mt-1 text-xs text-[#4B5563]">
+                  Supports JPG, PNG, WebP, and AVIF up to 2 MB. Stored outside
+                  the build directory via <code className="font-mono">UPLOAD_DIR</code>.
+                </p>
+                <label className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-[12px] bg-[#0A1F4D] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#102C68]">
+                  <Upload className="h-4 w-4" />
+                  <span>Choose Image</span>
                   <input
-                    type="text"
-                    value={item.meta_title}
-                    onChange={(e) =>
-                      setSeoList((prev) =>
-                        prev.map((s) =>
-                          s.page_key === item.page_key
-                            ? { ...s, meta_title: e.target.value }
-                            : s
-                        )
-                      )
-                    }
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/avif"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) handleUploadImage(f, () => {});
+                    }}
                   />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700">
-                    Meta Description
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={item.meta_description}
-                    onChange={(e) =>
-                      setSeoList((prev) =>
-                        prev.map((s) =>
-                          s.page_key === item.page_key
-                            ? { ...s, meta_description: e.target.value }
-                            : s
-                        )
-                      )
-                    }
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleSaveSeo(item)}
-                  className="rounded-xl bg-[#0b1426] px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-                >
-                  Save SEO
-                </button>
+                </label>
               </div>
-            ))}
-          </div>
-        )}
 
-        {activeTab === "enquiries" && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="font-editorial text-lg font-bold text-[#0b1426]">
-              Demo Enquiries
-            </h2>
-            {initialEnquiries.length === 0 ? (
-              <p className="mt-3 text-sm text-slate-500">
-                No enquiries recorded in the local database yet. Demo requests
-                are forwarded to{" "}
-                <code className="font-mono">DEMO_WEBHOOK_URL</code> when
-                configured.
-              </p>
-            ) : (
-              <div className="mt-4 overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 text-slate-500">
-                    <tr>
-                      <th className="py-2 pr-4">Name</th>
-                      <th className="py-2 pr-4">Contact</th>
-                      <th className="py-2 pr-4">Business</th>
-                      <th className="py-2 pr-4">Type</th>
-                      <th className="py-2">Locations</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {initialEnquiries.map((enq) => (
-                      <tr key={enq.id}>
-                        <td className="py-2.5 pr-4 font-semibold">{enq.name}</td>
-                        <td className="py-2.5 pr-4">{enq.contact}</td>
-                        <td className="py-2.5 pr-4">{enq.business_name}</td>
-                        <td className="py-2.5 pr-4">{enq.business_type}</td>
-                        <td className="py-2.5">{enq.locations}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {media.map((asset) => (
+                  <div
+                    key={asset.id}
+                    className="overflow-hidden rounded-[20px] border border-[#E8ECF3] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.04)]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={asset.url}
+                      alt={asset.alt_text}
+                      className="aspect-video w-full object-cover"
+                    />
+                    <div className="flex items-center justify-between gap-2 p-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-[#111827]">
+                          {asset.filename}
+                        </p>
+                        <p className="mt-0.5 truncate font-mono text-[11px] text-[#7D8796]">
+                          {asset.url}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteMedia(asset)}
+                        title="Delete media"
+                        className="rounded-[8px] border border-red-200 p-1.5 text-red-600 hover:bg-red-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
-            )}
-          </div>
-        )}
+            </div>
+          )}
+
+          {activeTab === "seo" && (
+            <div className="grid gap-6 md:grid-cols-3">
+              {seoList.map((item) => (
+                <div
+                  key={item.page_key}
+                  className="space-y-3 rounded-[20px] border border-[#E8ECF3] bg-[#F7F9FC] p-6"
+                >
+                  <h2 className="font-heading text-lg font-bold uppercase text-[#111827]">
+                    {item.page_key} Page
+                  </h2>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#111827]">
+                      Meta Title
+                    </label>
+                    <input
+                      type="text"
+                      value={item.meta_title}
+                      onChange={(e) =>
+                        setSeoList((prev) =>
+                          prev.map((s) =>
+                            s.page_key === item.page_key
+                              ? { ...s, meta_title: e.target.value }
+                              : s
+                          )
+                        )
+                      }
+                      className="mt-1 w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#111827]">
+                      Meta Description
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={item.meta_description}
+                      onChange={(e) =>
+                        setSeoList((prev) =>
+                          prev.map((s) =>
+                            s.page_key === item.page_key
+                              ? { ...s, meta_description: e.target.value }
+                              : s
+                          )
+                        )
+                      }
+                      className="mt-1 w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    onClick={() => handleSaveSeo(item)}
+                  >
+                    Save SEO
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeTab === "enquiries" && (
+            <div className="rounded-[20px] border border-[#E8ECF3] bg-[#F7F9FC] p-6">
+              <h2 className="font-heading text-lg font-bold text-[#111827]">
+                Demo Enquiries
+              </h2>
+              {initialEnquiries.length === 0 ? (
+                <p className="mt-3 text-sm text-[#4B5563]">
+                  No enquiries recorded in the database yet. Demo requests are
+                  forwarded to <code className="font-mono">DEMO_WEBHOOK_URL</code>{" "}
+                  when configured.
+                </p>
+              ) : (
+                <div className="mt-4 overflow-x-auto rounded-[14px] border border-[#E8ECF3] bg-white p-3">
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-[#E8ECF3] text-[#7D8796]">
+                      <tr>
+                        <th className="py-2 pr-4">Name</th>
+                        <th className="py-2 pr-4">Contact</th>
+                        <th className="py-2 pr-4">Business</th>
+                        <th className="py-2 pr-4">Type</th>
+                        <th className="py-2">Locations</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E8ECF3]">
+                      {initialEnquiries.map((enq) => (
+                        <tr key={enq.id}>
+                          <td className="py-2.5 pr-4 font-semibold text-[#111827]">
+                            {enq.name}
+                          </td>
+                          <td className="py-2.5 pr-4">{enq.contact}</td>
+                          <td className="py-2.5 pr-4">{enq.business_name}</td>
+                          <td className="py-2.5 pr-4">{enq.business_type}</td>
+                          <td className="py-2.5">{enq.locations}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

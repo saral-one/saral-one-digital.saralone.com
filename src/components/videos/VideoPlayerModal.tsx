@@ -36,17 +36,16 @@ export function VideoPlayerModal({ video, onClose }: VideoPlayerModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="video-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A1F4D]/80 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-slate-700/80 bg-[#0b1426] text-white shadow-2xl"
+        className="relative w-full max-w-4xl overflow-hidden rounded-[20px] border border-[#E8ECF3]/20 bg-[#0A1F4D] text-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-800 px-5 py-4 sm:px-6">
+        <div className="flex items-start justify-between gap-4 border-b border-white/15 px-5 py-4 sm:px-6">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-orange-400">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
               <span>{video.category}</span>
               <span>•</span>
               <span className="capitalize">{video.platform}</span>
@@ -59,7 +58,7 @@ export function VideoPlayerModal({ video, onClose }: VideoPlayerModalProps) {
             </div>
             <h2
               id="video-modal-title"
-              className="font-editorial mt-1 text-lg font-bold text-white sm:text-xl"
+              className="font-heading mt-1 text-lg font-bold text-white sm:text-xl"
             >
               {video.title}
             </h2>
@@ -69,13 +68,12 @@ export function VideoPlayerModal({ video, onClose }: VideoPlayerModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close video player"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-700 bg-slate-800 text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border border-white/20 bg-white/10 text-slate-200 transition-colors hover:bg-white/20 hover:text-white"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Player Body */}
         <div className="bg-black">
           {video.embed_url ? (
             <div
@@ -95,7 +93,7 @@ export function VideoPlayerModal({ video, onClose }: VideoPlayerModalProps) {
             </div>
           ) : (
             <div className="flex aspect-video flex-col items-center justify-center p-8 text-center">
-              <PlayCircle className="h-12 w-12 text-orange-400" aria-hidden="true" />
+              <PlayCircle className="h-12 w-12 text-slate-300" aria-hidden="true" />
               <p className="mt-3 text-sm text-slate-300">
                 Embedded playback is unavailable for this link. Watch directly on{" "}
                 <span className="capitalize">{video.platform}</span>.
@@ -104,7 +102,7 @@ export function VideoPlayerModal({ video, onClose }: VideoPlayerModalProps) {
                 href={video.video_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-600"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-[12px] bg-white px-5 py-2.5 text-sm font-semibold text-[#0A1F4D] hover:bg-[#F7F9FC]"
               >
                 <span>Open Original Post</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -113,8 +111,7 @@ export function VideoPlayerModal({ video, onClose }: VideoPlayerModalProps) {
           )}
         </div>
 
-        {/* Footer with description & external fallback */}
-        <div className="flex flex-col items-start justify-between gap-4 border-t border-slate-800 px-5 py-4 sm:flex-row sm:items-center sm:px-6">
+        <div className="flex flex-col items-start justify-between gap-4 border-t border-white/15 px-5 py-4 sm:flex-row sm:items-center sm:px-6">
           {video.description ? (
             <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
               {video.description}
@@ -127,7 +124,7 @@ export function VideoPlayerModal({ video, onClose }: VideoPlayerModalProps) {
             href={video.video_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3.5 py-2 text-xs font-semibold text-slate-200 transition-colors hover:bg-slate-700"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-[12px] border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20"
           >
             <span>
               Watch on{" "}

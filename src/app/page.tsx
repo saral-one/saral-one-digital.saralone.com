@@ -23,7 +23,7 @@ import { FaqSection } from "@/components/sections/FaqSection";
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
-  const seo = getSeoSetting("home");
+  const seo = await getSeoSetting("home");
 
   return buildPageMetadata({
     title:
@@ -46,12 +46,21 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function HomeContent() {
   await connection();
-  const heroSection = getSiteSection("hero");
-  const catalogueSection = getSiteSection("feature_catalogue");
-  const powerfulSection = getSiteSection("powerful_features");
-  const videoSection = getSiteSection("video_showcase");
-  const publishedFeatures = listFeatures({ publishedOnly: true });
-  const publishedVideos = listVideos({ publishedOnly: true });
+  const [
+    heroSection,
+    catalogueSection,
+    powerfulSection,
+    videoSection,
+    publishedFeatures,
+    publishedVideos,
+  ] = await Promise.all([
+    getSiteSection("hero"),
+    getSiteSection("feature_catalogue"),
+    getSiteSection("powerful_features"),
+    getSiteSection("video_showcase"),
+    listFeatures({ publishedOnly: true }),
+    listVideos({ publishedOnly: true }),
+  ]);
 
   return (
     <>

@@ -28,7 +28,7 @@ export async function PATCH(
   }
 
   const { id } = await context.params;
-  const existing = getFeatureById(id);
+  const existing = await getFeatureById(id);
   if (!existing) {
     return NextResponse.json({ ok: false, error: "Feature not found" }, { status: 404 });
   }
@@ -63,7 +63,7 @@ export async function PATCH(
     );
   }
 
-  const feature = updateFeature(id, parsed.data);
+  const feature = await updateFeature(id, parsed.data);
   revalidatePath("/");
   revalidatePath("/features");
   revalidatePath(`/features/${existing.slug}`);

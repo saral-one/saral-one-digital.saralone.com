@@ -11,7 +11,7 @@ const STATIC_PUBLIC_ROUTES = [
   { path: "/contact", changeFrequency: "monthly" as const, priority: 0.85 },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date("2026-12-10");
 
   const staticEntries = STATIC_PUBLIC_ROUTES.map((route) => ({
@@ -21,7 +21,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: route.priority,
   }));
 
-  const featureEntries = listFeatures({ publishedOnly: true }).map((f) => ({
+  const features = await listFeatures({ publishedOnly: true });
+  const featureEntries = features.map((f) => ({
     url: `${siteConfig.url}/features/${f.slug}`,
     lastModified: new Date(f.updated_at),
     changeFrequency: "monthly" as const,

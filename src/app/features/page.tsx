@@ -11,7 +11,7 @@ import { DemoCtaSection } from "@/components/sections/DemoCtaSection";
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
-  const seo = getSeoSetting("features");
+  const seo = await getSeoSetting("features");
   return buildPageMetadata({
     title:
       seo?.meta_title ||
@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function FeaturesContent() {
   await connection();
-  const publishedFeatures = listFeatures({ publishedOnly: true });
+  const publishedFeatures = await listFeatures({ publishedOnly: true });
   return <FeatureCatalogueSection features={publishedFeatures} />;
 }
 
@@ -45,17 +45,16 @@ export default function FeaturesPage() {
           { name: "Features", path: "/features" },
         ]}
       />
-      <section className="border-b border-slate-200 bg-gradient-to-b from-[#fffbf7] to-white py-14 sm:py-16">
+      <section className="border-b border-[#E8ECF3] bg-[#F7F9FC] py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Breadcrumbs items={[{ label: "Features" }]} />
-          <p className="text-xs font-bold uppercase tracking-widest text-orange-600">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#7D8796]">
             Saral Digital Capabilities
           </p>
-          <h1 className="font-editorial mt-2.5 max-w-3xl text-3xl font-bold tracking-tight text-[#0b1426] sm:text-4xl">
-            Everything you need to manage your digital presence in{" "}
-            <span className="text-orange-500">one dashboard</span>
+          <h1 className="font-heading mt-2.5 max-w-3xl text-3xl font-bold tracking-tight text-[#0A1F4D] sm:text-4xl">
+            Everything you need to manage your digital presence in one dashboard
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#4B5563]">
             From Google Business Profile and social media automation to local
             SEO and website lead capture, Saral Digital brings your everyday
             digital tasks together.

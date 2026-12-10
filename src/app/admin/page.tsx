@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { getAdminSession, isAdminConfigured } from "@/lib/admin-auth";
 import {
+  getDatabaseEngine,
   listDemoEnquiries,
   listFeatures,
   listMediaAssets,
@@ -21,15 +22,26 @@ async function AdminContent() {
     return <AdminLoginForm isConfigured={configured} />;
   }
 
+  const [videos, features, sections, seoSettings, mediaAssets, enquiries] =
+    await Promise.all([
+      listVideos(),
+      listFeatures(),
+      listSiteSections(),
+      listSeoSettings(),
+      listMediaAssets(),
+      listDemoEnquiries(),
+    ]);
+
   return (
     <AdminDashboardClient
       adminEmail={session.email}
-      initialVideos={listVideos()}
-      initialFeatures={listFeatures()}
-      initialSections={listSiteSections()}
-      initialSeo={listSeoSettings()}
-      initialMedia={listMediaAssets()}
-      initialEnquiries={listDemoEnquiries()}
+      dbEngine={getDatabaseEngine()}
+      initialVideos={videos}
+      initialFeatures={features}
+      initialSections={sections}
+      initialSeo={seoSettings}
+      initialMedia={mediaAssets}
+      initialEnquiries={enquiries}
     />
   );
 }
@@ -38,7 +50,7 @@ export default function AdminPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-7xl px-4 py-16 text-sm text-slate-500">
+        <div className="mx-auto max-w-7xl px-4 py-16 text-sm text-[#7D8796]">
           Loading Admin Console...
         </div>
       }

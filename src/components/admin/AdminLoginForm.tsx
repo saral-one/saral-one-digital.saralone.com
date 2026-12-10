@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, Loader2, AlertTriangle } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
+import { Button } from "@/components/ui/Button";
 
 export function AdminLoginForm({ isConfigured }: { isConfigured: boolean }) {
   const router = useRouter();
@@ -39,20 +41,19 @@ export function AdminLoginForm({ isConfigured }: { isConfigured: boolean }) {
 
   return (
     <div className="mx-auto max-w-md px-4 py-20">
-      <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0b1426] text-orange-400">
-          <Lock className="h-5 w-5" aria-hidden="true" />
-        </div>
-        <h1 className="font-editorial mt-5 text-2xl font-bold text-[#0b1426]">
-          Saral Digital Admin CMS
+      <div className="rounded-[20px] border border-[#E8ECF3] bg-white p-8 shadow-[0_8px_30px_rgba(15,23,42,0.05)]">
+        <BrandLogo />
+
+        <h1 className="font-heading mt-6 text-2xl font-bold text-[#0A1F4D]">
+          Admin CMS Sign In
         </h1>
-        <p className="mt-1.5 text-sm text-slate-600">
+        <p className="mt-1.5 text-sm text-[#4B5563]">
           Sign in to manage videos, feature cards, website sections, and SEO
           settings.
         </p>
 
         {!isConfigured && (
-          <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-950">
+          <div className="mt-5 rounded-[14px] border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-950">
             <div className="flex items-start gap-2">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
               <div>
@@ -74,7 +75,7 @@ export function AdminLoginForm({ isConfigured }: { isConfigured: boolean }) {
           <div>
             <label
               htmlFor="admin-email"
-              className="block text-xs font-bold uppercase tracking-wider text-slate-700"
+              className="block text-xs font-semibold uppercase tracking-wider text-[#111827]"
             >
               Admin Email
             </label>
@@ -85,14 +86,14 @@ export function AdminLoginForm({ isConfigured }: { isConfigured: boolean }) {
               autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-orange-500 focus:outline-none"
+              className="mt-1.5 block w-full rounded-[14px] border border-[#E8ECF3] px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#0A1F4D] focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="admin-password"
-              className="block text-xs font-bold uppercase tracking-wider text-slate-700"
+              className="block text-xs font-semibold uppercase tracking-wider text-[#111827]"
             >
               Password
             </label>
@@ -103,7 +104,7 @@ export function AdminLoginForm({ isConfigured }: { isConfigured: boolean }) {
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-orange-500 focus:outline-none"
+              className="mt-1.5 block w-full rounded-[14px] border border-[#E8ECF3] px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#0A1F4D] focus:outline-none"
             />
           </div>
 
@@ -113,20 +114,16 @@ export function AdminLoginForm({ isConfigured }: { isConfigured: boolean }) {
             </p>
           )}
 
-          <button
+          <Button
             type="submit"
-            disabled={loading || !isConfigured}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b1426] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+            variant="primary"
+            size="lg"
+            loading={loading}
+            disabled={!isConfigured}
+            className="w-full"
           >
-            {loading ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Signing in...</span>
-              </>
-            ) : (
-              <span>Sign In to Admin</span>
-            )}
-          </button>
+            {loading ? "Signing in..." : "Sign In to Admin"}
+          </Button>
         </form>
       </div>
     </div>

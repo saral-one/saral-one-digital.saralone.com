@@ -1,11 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
 import { ChevronLeft, ChevronRight, ArrowRight, Film } from "lucide-react";
 import type { VideoRecord, SiteSectionRecord } from "@/lib/db";
 import { VideoCard } from "@/components/videos/VideoCard";
 import { VideoPlayerModal } from "@/components/videos/VideoPlayerModal";
+import { LinkButton } from "@/components/ui/Button";
 
 interface VideoShowcaseSectionProps {
   videos: VideoRecord[];
@@ -42,22 +42,22 @@ export function VideoShowcaseSection({
     <section
       id="walkthrough"
       aria-labelledby="video-showcase-heading"
-      className="border-t border-slate-200/70 bg-white py-16 sm:py-24"
+      className="border-t border-[#E8ECF3] bg-white py-16 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-widest text-orange-600">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#7D8796]">
               {eyebrow}
             </p>
             <h2
               id="video-showcase-heading"
-              className="font-editorial mt-2.5 text-3xl font-bold tracking-tight text-[#0b1426] sm:text-4xl"
+              className="font-heading mt-2.5 text-3xl font-bold tracking-tight text-[#0A1F4D] sm:text-4xl"
             >
               {heading}{" "}
-              <span className="text-orange-500">{headingHighlight}</span>
+              <span className="text-[#102C68]">{headingHighlight}</span>
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-slate-600">
+            <p className="mt-3 text-base leading-relaxed text-[#4B5563]">
               {description}
             </p>
           </div>
@@ -69,7 +69,7 @@ export function VideoShowcaseSection({
                   type="button"
                   onClick={() => scrollByCards("prev")}
                   aria-label="Scroll videos left"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition-colors hover:border-orange-300 hover:text-orange-600"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-[12px] border border-[#E8ECF3] bg-white text-[#0A1F4D] shadow-[0_8px_30px_rgba(15,23,42,0.05)] transition-colors hover:bg-[#F7F9FC]"
                 >
                   <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -77,20 +77,17 @@ export function VideoShowcaseSection({
                   type="button"
                   onClick={() => scrollByCards("next")}
                   aria-label="Scroll videos right"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition-colors hover:border-orange-300 hover:text-orange-600"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-[12px] border border-[#E8ECF3] bg-white text-[#0A1F4D] shadow-[0_8px_30px_rgba(15,23,42,0.05)] transition-colors hover:bg-[#F7F9FC]"
                 >
                   <ChevronRight className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
             )}
 
-            <Link
-              href="/videos"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-[#0b1426] transition-colors hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700"
-            >
+            <LinkButton href="/videos" variant="secondary" size="sm">
               <span>All Videos</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            </LinkButton>
           </div>
         </div>
 
@@ -109,31 +106,24 @@ export function VideoShowcaseSection({
             ))}
           </div>
         ) : (
-          <div className="mt-10 flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-slate-50/70 px-6 py-12 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-orange-600">
+          <div className="mt-10 flex flex-col items-center justify-center rounded-[24px] border border-dashed border-[#E8ECF3] bg-[#F7F9FC] px-6 py-12 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-[12px] bg-[#EEF2FA] text-[#0A1F4D]">
               <Film className="h-6 w-6" aria-hidden="true" />
             </span>
-            <h3 className="font-editorial mt-4 text-xl font-bold text-[#0b1426]">
+            <h3 className="font-heading mt-4 text-xl font-bold text-[#111827]">
               Video showcase ready for your walkthroughs
             </h3>
-            <p className="mt-2 max-w-md text-sm text-slate-600">
-              Publish YouTube or Instagram videos from the{" "}
-              <Link
-                href="/admin"
-                className="font-semibold text-orange-600 underline hover:text-orange-700"
-              >
-                Admin Panel
-              </Link>{" "}
-              and they will appear here automatically, or book a live walkthrough
-              with our team.
+            <p className="mt-2 max-w-md text-sm text-[#4B5563]">
+              Publish YouTube or Instagram videos from the Admin Panel and they
+              will appear here automatically, or book a live walkthrough with
+              our team.
             </p>
-            <Link
-              href="/contact"
-              className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-600"
-            >
-              <span>Book a Live Walkthrough</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            <div className="mt-5">
+              <LinkButton href="/contact" variant="primary" size="md">
+                <span>Book a Live Walkthrough</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </LinkButton>
+            </div>
           </div>
         )}
       </div>

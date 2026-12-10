@@ -20,6 +20,7 @@
 # local CMS database & uploads
 /data/
 /public/uploads/
+/storage/
 
 # production
 /build

@@ -22,7 +22,7 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
-  return NextResponse.json({ ok: true, sections: listSiteSections() });
+  return NextResponse.json({ ok: true, sections: await listSiteSections() });
 }
 
 export async function PATCH(request: Request) {
@@ -47,7 +47,7 @@ export async function PATCH(request: Request) {
   }
 
   const { key, ...rest } = parsed.data;
-  const updated = updateSiteSection(key, rest);
+  const updated = await updateSiteSection(key, rest);
   if (!updated) {
     return NextResponse.json({ ok: false, error: "Section not found" }, { status: 404 });
   }

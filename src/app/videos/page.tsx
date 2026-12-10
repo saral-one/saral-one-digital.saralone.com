@@ -11,7 +11,7 @@ import { DemoCtaSection } from "@/components/sections/DemoCtaSection";
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
-  const seo = getSeoSetting("videos");
+  const seo = await getSeoSetting("videos");
   return buildPageMetadata({
     title: seo?.meta_title || "Video Showcase | See Saral Digital in Action",
     description:
@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function VideosContent() {
   await connection();
-  const videos = listVideos({ publishedOnly: true });
+  const videos = await listVideos({ publishedOnly: true });
 
   const videoJsonLdItems = videos
     .filter((v) => v.title && v.thumbnail_url && (v.embed_url || v.video_url))
@@ -64,16 +64,16 @@ export default function VideosPage() {
         ]}
       />
 
-      <section className="border-b border-slate-200 bg-gradient-to-b from-[#fffbf7] to-white py-14 sm:py-16">
+      <section className="border-b border-[#E8ECF3] bg-[#F7F9FC] py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Breadcrumbs items={[{ label: "Videos" }]} />
-          <p className="text-xs font-bold uppercase tracking-widest text-orange-600">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#7D8796]">
             Video Showcase
           </p>
-          <h1 className="font-editorial mt-2.5 max-w-3xl text-3xl font-bold tracking-tight text-[#0b1426] sm:text-4xl">
-            See Saral Digital <span className="text-orange-500">in action</span>
+          <h1 className="font-heading mt-2.5 max-w-3xl text-3xl font-bold tracking-tight text-[#0A1F4D] sm:text-4xl">
+            See Saral Digital in action
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#4B5563]">
             Explore product walkthroughs and feature demos showing how businesses
             manage their digital presence from one connected dashboard.
           </p>
@@ -82,7 +82,13 @@ export default function VideosPage() {
 
       <section className="py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Suspense fallback={<div className="py-12 text-sm text-slate-500">Loading videos...</div>}>
+          <Suspense
+            fallback={
+              <div className="py-12 text-sm text-[#7D8796]">
+                Loading videos...
+              </div>
+            }
+          >
             <VideosContent />
           </Suspense>
         </div>

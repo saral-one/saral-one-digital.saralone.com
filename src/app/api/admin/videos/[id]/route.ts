@@ -28,7 +28,7 @@ export async function PATCH(
   }
 
   const { id } = await context.params;
-  const existing = getVideoById(id);
+  const existing = await getVideoById(id);
   if (!existing) {
     return NextResponse.json({ ok: false, error: "Video not found" }, { status: 404 });
   }
@@ -72,7 +72,7 @@ export async function PATCH(
     }
   }
 
-  const updated = updateVideo(id, {
+  const updated = await updateVideo(id, {
     ...parsed.data,
     video_url,
     platform,
@@ -96,7 +96,7 @@ export async function DELETE(
   }
 
   const { id } = await context.params;
-  const deleted = deleteVideo(id);
+  const deleted = await deleteVideo(id);
   if (!deleted) {
     return NextResponse.json({ ok: false, error: "Video not found" }, { status: 404 });
   }

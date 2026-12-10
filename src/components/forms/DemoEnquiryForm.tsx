@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, CheckCircle2, AlertCircle, ArrowUpRight } from "lucide-react";
+import { CheckCircle2, AlertCircle, ArrowUpRight } from "lucide-react";
 import {
   businessTypes,
   locationCounts,
   demoEnquirySchema,
 } from "@/lib/demo-schema";
 import { siteConfig } from "@/config/site";
+import { Button } from "@/components/ui/Button";
 
 type FieldErrors = Partial<
   Record<"name" | "contact" | "businessName" | "businessType" | "locations", string>
@@ -86,7 +87,7 @@ export function DemoEnquiryForm() {
         setFormError(
           payload.error ||
             "We could not submit your demo request right now. Please try again."
-        );
+          );
         return;
       }
 
@@ -112,7 +113,7 @@ export function DemoEnquiryForm() {
     return (
       <div
         role="status"
-        className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-950"
+        className="rounded-[20px] border border-emerald-200 bg-emerald-50 p-6 text-emerald-950"
       >
         <div className="flex items-start gap-3">
           <CheckCircle2
@@ -120,15 +121,17 @@ export function DemoEnquiryForm() {
             aria-hidden="true"
           />
           <div>
-            <h2 className="text-base font-bold">Demo Request Confirmed</h2>
+            <h2 className="font-heading text-base font-bold">Demo Request Confirmed</h2>
             <p className="mt-1 text-sm text-emerald-900">{successMessage}</p>
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => setSuccessMessage(null)}
-              className="mt-4 inline-flex items-center rounded-lg border border-emerald-300 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
+              className="mt-4"
             >
               Submit another enquiry
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -139,9 +142,8 @@ export function DemoEnquiryForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+      className="space-y-5 rounded-[20px] border border-[#E8ECF3] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.05)] sm:p-8"
     >
-      {/* Honeypot field for basic spam protection */}
       <div className="hidden" aria-hidden="true">
         <label htmlFor="website-honeypot">Leave this field empty</label>
         <input
@@ -158,7 +160,7 @@ export function DemoEnquiryForm() {
       <div>
         <label
           htmlFor="demo-name"
-          className="block text-sm font-semibold text-slate-900"
+          className="block text-sm font-semibold text-[#111827]"
         >
           Your Name <span className="text-red-600">*</span>
         </label>
@@ -173,7 +175,7 @@ export function DemoEnquiryForm() {
           placeholder="e.g., Aarav Sharma"
           aria-invalid={Boolean(fieldErrors.name)}
           aria-describedby={fieldErrors.name ? "demo-name-error" : undefined}
-          className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+          className="mt-1.5 block w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#7D8796] focus:border-[#0A1F4D] focus:outline-none"
         />
         {fieldErrors.name && (
           <p id="demo-name-error" className="mt-1.5 text-xs font-medium text-red-600">
@@ -185,7 +187,7 @@ export function DemoEnquiryForm() {
       <div>
         <label
           htmlFor="demo-contact"
-          className="block text-sm font-semibold text-slate-900"
+          className="block text-sm font-semibold text-[#111827]"
         >
           Phone Number or Email <span className="text-red-600">*</span>
         </label>
@@ -201,7 +203,7 @@ export function DemoEnquiryForm() {
           aria-describedby={
             fieldErrors.contact ? "demo-contact-error" : undefined
           }
-          className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+          className="mt-1.5 block w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#7D8796] focus:border-[#0A1F4D] focus:outline-none"
         />
         {fieldErrors.contact && (
           <p
@@ -216,7 +218,7 @@ export function DemoEnquiryForm() {
       <div>
         <label
           htmlFor="demo-business-name"
-          className="block text-sm font-semibold text-slate-900"
+          className="block text-sm font-semibold text-[#111827]"
         >
           Business Name <span className="text-red-600">*</span>
         </label>
@@ -233,7 +235,7 @@ export function DemoEnquiryForm() {
           aria-describedby={
             fieldErrors.businessName ? "demo-business-name-error" : undefined
           }
-          className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+          className="mt-1.5 block w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#7D8796] focus:border-[#0A1F4D] focus:outline-none"
         />
         {fieldErrors.businessName && (
           <p
@@ -249,7 +251,7 @@ export function DemoEnquiryForm() {
         <div>
           <label
             htmlFor="demo-business-type"
-            className="block text-sm font-semibold text-slate-900"
+            className="block text-sm font-semibold text-[#111827]"
           >
             Business Type <span className="text-red-600">*</span>
           </label>
@@ -263,7 +265,7 @@ export function DemoEnquiryForm() {
             aria-describedby={
               fieldErrors.businessType ? "demo-business-type-error" : undefined
             }
-            className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+            className="mt-1.5 block w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#0A1F4D] focus:outline-none"
           >
             <option value="">Select business type</option>
             {businessTypes.map((type) => (
@@ -285,7 +287,7 @@ export function DemoEnquiryForm() {
         <div>
           <label
             htmlFor="demo-locations"
-            className="block text-sm font-semibold text-slate-900"
+            className="block text-sm font-semibold text-[#111827]"
           >
             Number of Locations <span className="text-red-600">*</span>
           </label>
@@ -299,7 +301,7 @@ export function DemoEnquiryForm() {
             aria-describedby={
               fieldErrors.locations ? "demo-locations-error" : undefined
             }
-            className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+            className="mt-1.5 block w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#0A1F4D] focus:outline-none"
           >
             <option value="">Select locations</option>
             {locationCounts.map((count) => (
@@ -322,7 +324,7 @@ export function DemoEnquiryForm() {
       {formError && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900"
+          className="rounded-[14px] border border-red-200 bg-red-50 p-4 text-sm text-red-900"
         >
           <div className="flex items-start gap-2.5">
             <AlertCircle
@@ -347,20 +349,15 @@ export function DemoEnquiryForm() {
         </div>
       )}
 
-      <button
+      <Button
         type="submit"
-        disabled={isSubmitting}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-70"
+        variant="primary"
+        size="lg"
+        loading={isSubmitting}
+        className="w-full"
       >
-        {isSubmitting ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            <span>Submitting Request...</span>
-          </>
-        ) : (
-          <span>Book a Free Demo</span>
-        )}
-      </button>
+        {isSubmitting ? "Submitting Request..." : "Book a Free Demo"}
+      </Button>
     </form>
   );
 }

@@ -23,7 +23,7 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
-  return NextResponse.json({ ok: true, videos: listVideos() });
+  return NextResponse.json({ ok: true, videos: await listVideos() });
 }
 
 export async function POST(request: Request) {
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
       ? parsed.data.thumbnail_url
       : urlCheck.autoThumbnailUrl || null;
 
-  const video = createVideo({
+  const video = await createVideo({
     title: parsed.data.title,
     seo_title: parsed.data.seo_title || null,
     description: parsed.data.description,

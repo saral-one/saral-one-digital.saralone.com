@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Saral Digital by Saral One — Manage your digital presence from one dashboard";
+export const alt =
+  "Saral Digital by Saral One — Manage your digital presence from one dashboard";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -14,55 +15,61 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#0f172a",
+          backgroundColor: "#0A1F4D",
           backgroundImage:
-            "radial-gradient(circle at 85% 20%, rgba(29, 78, 216, 0.35), transparent 45%), radial-gradient(circle at 15% 80%, rgba(15, 118, 110, 0.25), transparent 40%)",
+            "radial-gradient(circle at 85% 20%, rgba(16, 44, 104, 0.9), transparent 50%), radial-gradient(circle at 15% 80%, rgba(99, 102, 241, 0.25), transparent 45%)",
           padding: "64px",
-          color: "#f8fafc",
+          color: "#FFFFFF",
           fontFamily: "sans-serif",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
           <div
             style={{
-              width: "48px",
-              height: "48px",
+              padding: "10px 18px",
               borderRadius: "12px",
-              backgroundColor: "#1d4ed8",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: "24px",
+              backgroundColor: "#FFFFFF",
+              color: "#0A1F4D",
+              fontSize: "22px",
               fontWeight: 700,
-              color: "#ffffff",
             }}
           >
-            S
+            Saral One
           </div>
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <span style={{ fontSize: "20px", fontWeight: 700, color: "#ffffff" }}>
-              Saral One
-            </span>
-            <span style={{ fontSize: "14px", color: "#93c5fd", letterSpacing: "0.08em" }}>
-              SARAL DIGITAL
-            </span>
-          </div>
+          <span
+            style={{
+              fontSize: "16px",
+              color: "#CBD5E1",
+              letterSpacing: "0.08em",
+              fontWeight: 600,
+            }}
+          >
+            SARAL DIGITAL
+          </span>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "20px", maxWidth: "900px" }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "20px",
+            maxWidth: "920px",
+          }}
+        >
           <div
             style={{
-              fontSize: "56px",
+              fontSize: "54px",
               fontWeight: 700,
               lineHeight: 1.12,
               letterSpacing: "-0.02em",
-              color: "#ffffff",
+              color: "#FFFFFF",
             }}
           >
-            Manage your digital presence from one dashboard.
+            Your entire digital presence. One intelligent dashboard.
           </div>
-          <div style={{ fontSize: "24px", lineHeight: 1.4, color: "#cbd5e1" }}>
-            Google Business Profile, Instagram, Facebook, website and local SEO activities in one place.
+          <div style={{ fontSize: "24px", lineHeight: 1.4, color: "#CBD5E1" }}>
+            Google Business Profile, Instagram, Facebook, website and local SEO
+            activities in one place.
           </div>
         </div>
 
@@ -71,10 +78,10 @@ export default function OpenGraphImage() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            borderTop: "1px solid rgba(148, 163, 184, 0.25)",
+            borderTop: "1px solid rgba(255, 255, 255, 0.2)",
             paddingTop: "24px",
             fontSize: "18px",
-            color: "#94a3b8",
+            color: "#CBD5E1",
           }}
         >
           <span>digital.saralone.com</span>

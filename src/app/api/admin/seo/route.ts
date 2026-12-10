@@ -15,7 +15,7 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
-  return NextResponse.json({ ok: true, seo: listSeoSettings() });
+  return NextResponse.json({ ok: true, seo: await listSeoSettings() });
 }
 
 export async function PATCH(request: Request) {
@@ -39,7 +39,7 @@ export async function PATCH(request: Request) {
     );
   }
 
-  const updated = updateSeoSetting(
+  const updated = await updateSeoSetting(
     parsed.data.page_key,
     parsed.data.meta_title,
     parsed.data.meta_description

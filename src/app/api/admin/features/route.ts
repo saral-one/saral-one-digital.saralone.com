@@ -27,7 +27,7 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
-  return NextResponse.json({ ok: true, features: listFeatures() });
+  return NextResponse.json({ ok: true, features: await listFeatures() });
 }
 
 export async function POST(request: Request) {
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const feature = createFeature(parsed.data);
+  const feature = await createFeature(parsed.data);
   revalidatePath("/");
   revalidatePath("/features");
   revalidatePath("/sitemap.xml");

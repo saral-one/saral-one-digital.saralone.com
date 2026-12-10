@@ -9,6 +9,7 @@ import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { FeatureIllustration } from "@/components/illustrations/FeatureIllustrations";
 import { DemoCtaSection } from "@/components/sections/DemoCtaSection";
+import { LinkButton } from "@/components/ui/Button";
 
 interface FeatureDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -18,7 +19,7 @@ export async function generateMetadata({
   params,
 }: FeatureDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const feature = getFeatureBySlug(slug);
+  const feature = await getFeatureBySlug(slug);
 
   if (
     !feature ||
@@ -45,7 +46,7 @@ async function FeatureDetailContent({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const feature = getFeatureBySlug(slug);
+  const feature = await getFeatureBySlug(slug);
 
   if (
     !feature ||
@@ -55,7 +56,7 @@ async function FeatureDetailContent({
     notFound();
   }
 
-  const otherFeatures = listFeatures({ publishedOnly: true })
+  const otherFeatures = (await listFeatures({ publishedOnly: true }))
     .filter((f) => f.slug !== feature.slug)
     .slice(0, 4);
 
@@ -69,7 +70,7 @@ async function FeatureDetailContent({
         ]}
       />
 
-      <section className="border-b border-slate-200 bg-gradient-to-b from-[#fffbf7] to-white py-14 sm:py-20">
+      <section className="border-b border-[#E8ECF3] bg-[#F7F9FC] py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Breadcrumbs
             items={[
@@ -80,13 +81,13 @@ async function FeatureDetailContent({
 
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <p className="text-xs font-bold uppercase tracking-widest text-orange-600">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#7D8796]">
                 {feature.category}
               </p>
-              <h1 className="font-editorial mt-3 text-3xl font-bold tracking-tight text-[#0b1426] sm:text-4xl lg:text-5xl">
+              <h1 className="font-heading mt-3 text-3xl font-bold tracking-tight text-[#0A1F4D] sm:text-4xl lg:text-5xl">
                 {feature.title}
               </h1>
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#4B5563] sm:text-lg">
                 {feature.description}
               </p>
 
@@ -94,10 +95,10 @@ async function FeatureDetailContent({
                 {feature.highlights.map((highlight) => (
                   <li
                     key={highlight}
-                    className="flex items-start gap-3 text-sm text-slate-700 sm:text-base"
+                    className="flex items-start gap-3 text-sm text-[#111827] sm:text-base"
                   >
                     <CheckCircle2
-                      className="mt-0.5 h-5 w-5 shrink-0 text-teal-700"
+                      className="mt-0.5 h-5 w-5 shrink-0 text-[#0A1F4D]"
                       aria-hidden="true"
                     />
                     <span>{highlight}</span>
@@ -106,25 +107,19 @@ async function FeatureDetailContent({
               </ul>
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-orange-600"
-                >
+                <LinkButton href="/contact" variant="primary" size="lg">
                   <span>Book a Free Demo</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/features"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
-                >
+                </LinkButton>
+                <LinkButton href="/features" variant="secondary" size="lg">
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   <span>All Features</span>
-                </Link>
+                </LinkButton>
               </div>
             </div>
 
             <div className="lg:col-span-5">
-              <div className="rounded-3xl border border-slate-200 bg-white p-10 shadow-sm">
+              <div className="rounded-[24px] border border-[#E8ECF3] bg-white p-10 shadow-[0_8px_30px_rgba(15,23,42,0.05)]">
                 <FeatureIllustration
                   illustrationKey={feature.illustration_key}
                   accentTheme={feature.accent_theme}
@@ -139,7 +134,7 @@ async function FeatureDetailContent({
       {otherFeatures.length > 0 && (
         <section className="py-14 sm:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <h2 className="font-editorial text-2xl font-bold text-[#0b1426]">
+            <h2 className="font-heading text-2xl font-bold text-[#0A1F4D]">
               Explore more Saral Digital capabilities
             </h2>
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -147,15 +142,15 @@ async function FeatureDetailContent({
                 <Link
                   key={item.id}
                   href={`/features/${item.slug}`}
-                  className="group rounded-2xl border border-slate-200 bg-white p-5 transition-all hover:-translate-y-1 hover:border-orange-200 hover:shadow-md"
+                  className="group rounded-[20px] border border-[#E8ECF3] bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.04)] transition-all hover:-translate-y-1 hover:border-[#0A1F4D]/30"
                 >
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-orange-600">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#7D8796]">
                     {item.category}
                   </p>
-                  <h3 className="font-editorial mt-1.5 text-lg font-bold text-[#0b1426] group-hover:text-orange-600">
+                  <h3 className="font-heading mt-1.5 text-lg font-bold text-[#111827] group-hover:text-[#0A1F4D]">
                     {item.title}
                   </h3>
-                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#4B5563]">
                     {item.description}
                   </p>
                 </Link>
