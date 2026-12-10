@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   LayoutDashboard,
   Calendar,
@@ -13,6 +14,7 @@ import {
   Sparkles,
   Star,
   Building2,
+  Lock,
 } from "lucide-react";
 
 type TabId = "overview" | "calendar" | "gbp" | "seo";
@@ -24,25 +26,32 @@ const tabs: { id: TabId; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "seo", label: "Local SEO", icon: Search },
 ];
 
+const ease = [0.22, 1, 0.36, 1] as const;
+
 export function DashboardMockup() {
   const [activeTab, setActiveTab] = useState<TabId>("overview");
+  const prefersReducedMotion = useReducedMotion();
 
   return (
-    <div
-      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_40px_-15px_rgba(15,23,42,0.14)]"
+    <motion.div
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.65, ease }}
+      className="overflow-hidden rounded-[24px] border border-[#E8ECF3] bg-white shadow-[0_24px_60px_-15px_rgba(10,31,77,0.14),0_8px_24px_-8px_rgba(15,23,42,0.06)]"
       aria-label="Interactive preview of the Saral Digital workspace"
     >
       {/* Window chrome */}
-      <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3">
+      <div className="flex items-center justify-between border-b border-[#E8ECF3] bg-[#F7F9FC] px-4 py-3 sm:px-5">
         <div className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-          <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-          <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-          <span className="ml-2 rounded-md border border-slate-200 bg-white px-2.5 py-0.5 font-mono text-[11px] text-slate-500">
-            digital.saralone.com/workspace
+          <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#0A1F4D]/40" />
+          <span className="ml-2 inline-flex items-center gap-1.5 rounded-[8px] border border-[#E8ECF3] bg-white px-2.5 py-1 font-mono text-[11px] text-[#4B5563] shadow-2xs">
+            <Lock className="h-2.5 w-2.5 text-[#0A1F4D]" aria-hidden="true" />
+            <span>digital.saralone.com/workspace</span>
           </span>
         </div>
-        <span className="hidden items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-medium text-blue-700 sm:inline-flex">
+        <span className="hidden items-center gap-1.5 rounded-[8px] border border-[#E8ECF3] bg-[#EEF2FA] px-2.5 py-1 text-[11px] font-semibold text-[#0A1F4D] sm:inline-flex">
           <Building2 className="h-3 w-3" aria-hidden="true" />
           Illustrative Product View
         </span>
@@ -52,7 +61,7 @@ export function DashboardMockup() {
       <div
         role="tablist"
         aria-label="Dashboard preview sections"
-        className="flex gap-1 overflow-x-auto border-b border-slate-200 bg-white px-3 pt-2"
+        className="flex gap-1.5 overflow-x-auto border-b border-[#E8ECF3] bg-white px-4 pt-2.5 sm:px-5"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -64,10 +73,10 @@ export function DashboardMockup() {
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold transition-colors ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-t-[10px] border-b-2 px-3.5 py-2 text-xs font-semibold transition-all duration-200 ${
                 isActive
-                  ? "border-blue-700 text-blue-700"
-                  : "border-transparent text-slate-500 hover:text-slate-800"
+                  ? "border-[#0A1F4D] bg-[#EEF2FA]/60 text-[#0A1F4D]"
+                  : "border-transparent text-[#7D8796] hover:bg-[#F7F9FC] hover:text-[#111827]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -78,52 +87,77 @@ export function DashboardMockup() {
       </div>
 
       {/* Tab Panels */}
-      <div className="bg-slate-50/60 p-4 sm:p-5">
+      <div className="bg-[#F7F9FC]/75 p-4 sm:p-6">
         {activeTab === "overview" && (
-          <div className="space-y-4">
+          <motion.div
+            key="overview"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease }}
+            className="space-y-4"
+          >
             {/* Connected Channels Row */}
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold text-slate-900">
+            <div className="rounded-[18px] border border-[#E8ECF3] bg-white p-4 shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-heading text-xs font-bold tracking-tight text-[#111827] sm:text-sm">
                   Connected Digital Channels
                 </p>
-                <span className="text-[11px] font-medium text-emerald-700">
+                <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
                   4 Channels Linked
                 </span>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+
+              <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {[
-                  { name: "Google Business", status: "Active" },
-                  { name: "Instagram", status: "Active" },
-                  { name: "Facebook Page", status: "Active" },
-                  { name: "Business Website", status: "Published" },
-                ].map((ch) => (
-                  <div
-                    key={ch.name}
-                    className="rounded-lg border border-slate-100 bg-slate-50 px-2.5 py-2"
-                  >
-                    <p className="truncate text-[11px] font-semibold text-slate-800">
-                      {ch.name}
-                    </p>
-                    <p className="mt-1 inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700">
-                      <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                      {ch.status}
-                    </p>
-                  </div>
-                ))}
+                  { name: "Google Business", status: "Active", icon: MapPin },
+                  { name: "Instagram", status: "Active", icon: Sparkles },
+                  { name: "Facebook Page", status: "Active", icon: MessageSquare },
+                  { name: "Business Website", status: "Published", icon: Globe },
+                ].map((ch, idx) => {
+                  const ChIcon = ch.icon;
+                  return (
+                    <motion.div
+                      key={ch.name}
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        duration: 0.3,
+                        delay: prefersReducedMotion ? 0 : 0.06 + idx * 0.05,
+                        ease,
+                      }}
+                      className="rounded-[14px] border border-[#E8ECF3] bg-[#F7F9FC] p-3 transition-colors hover:border-[#0A1F4D]/25 hover:bg-white"
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-[8px] bg-[#0A1F4D] text-white">
+                          <ChIcon className="h-3 w-3" aria-hidden="true" />
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-[6px] bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                          <CheckCircle2 className="h-2.5 w-2.5" aria-hidden="true" />
+                          {ch.status}
+                        </span>
+                      </div>
+                      <p className="mt-2 truncate text-xs font-semibold text-[#111827]">
+                        {ch.name}
+                      </p>
+                    </motion.div>
+                  );
+                })}
               </div>
             </div>
 
             {/* Two Column Summary */}
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+            <div className="grid gap-3.5 sm:grid-cols-2">
+              <div className="rounded-[18px] border border-[#E8ECF3] bg-white p-4 shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold text-slate-900">
+                  <p className="font-heading text-xs font-bold text-[#111827] sm:text-sm">
                     Scheduled Posts
                   </p>
-                  <Clock className="h-3.5 w-3.5 text-blue-700" aria-hidden="true" />
+                  <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#EEF2FA] text-[#0A1F4D]">
+                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
                 </div>
-                <ul className="mt-3 space-y-2">
+                <ul className="mt-3 space-y-2.5">
                   {[
                     {
                       channel: "Instagram & Facebook",
@@ -138,15 +172,15 @@ export function DashboardMockup() {
                   ].map((post) => (
                     <li
                       key={post.title}
-                      className="rounded-lg border border-slate-100 bg-slate-50 p-2.5"
+                      className="rounded-[12px] border border-[#E8ECF3] bg-[#F7F9FC] p-3 transition-colors hover:border-[#0A1F4D]/20"
                     >
-                      <p className="text-[10px] font-semibold uppercase tracking-wide text-blue-700">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#0A1F4D]">
                         {post.channel}
                       </p>
-                      <p className="mt-0.5 text-xs font-medium text-slate-800">
+                      <p className="mt-0.5 text-xs font-semibold text-[#111827]">
                         {post.title}
                       </p>
-                      <p className="mt-1 text-[10px] text-slate-500">
+                      <p className="mt-1 text-[11px] text-[#7D8796]">
                         {post.time}
                       </p>
                     </li>
@@ -154,15 +188,14 @@ export function DashboardMockup() {
                 </ul>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+              <div className="rounded-[18px] border border-[#E8ECF3] bg-white p-4 shadow-[0_4px_20px_rgba(15,23,42,0.03)]">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold text-slate-900">
-                    Recent Activity & Inbox
+                  <p className="font-heading text-xs font-bold text-[#111827] sm:text-sm">
+                    Recent Activity &amp; Inbox
                   </p>
-                  <MessageSquare
-                    className="h-3.5 w-3.5 text-teal-700"
-                    aria-hidden="true"
-                  />
+                  <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#EEF2FA] text-[#0A1F4D]">
+                    <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
                 </div>
                 <ul className="mt-3 space-y-2">
                   {[
@@ -181,17 +214,17 @@ export function DashboardMockup() {
                   ].map((item) => (
                     <li
                       key={item.tag}
-                      className="flex items-start justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50 p-2.5"
+                      className="flex items-center justify-between gap-2 rounded-[12px] border border-[#E8ECF3] bg-[#F7F9FC] p-2.5 transition-colors hover:border-[#0A1F4D]/20"
                     >
-                      <div>
-                        <p className="text-[11px] font-semibold text-slate-800">
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-[#111827]">
                           {item.tag}
                         </p>
-                        <p className="text-[10px] text-slate-500">
+                        <p className="truncate text-[11px] text-[#4B5563]">
                           {item.detail}
                         </p>
                       </div>
-                      <span className="shrink-0 rounded bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-600 ring-1 ring-slate-200">
+                      <span className="shrink-0 rounded-[8px] border border-[#E8ECF3] bg-white px-2.5 py-1 text-[10px] font-semibold text-[#0A1F4D]">
                         Open
                       </span>
                     </li>
@@ -199,21 +232,27 @@ export function DashboardMockup() {
                 </ul>
               </div>
             </div>
-          </div>
+          </motion.div>
         )}
 
         {activeTab === "calendar" && (
-          <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+          <motion.div
+            key="calendar"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease }}
+            className="space-y-3 rounded-[18px] border border-[#E8ECF3] bg-white p-4 shadow-[0_4px_20px_rgba(15,23,42,0.03)]"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-xs font-semibold text-slate-900">
-                  AI Content Planner & Schedule
+                <p className="font-heading text-xs font-bold text-[#111827] sm:text-sm">
+                  AI Content Planner &amp; Schedule
                 </p>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-[#4B5563]">
                   Draft with AI assistance and schedule across supported channels
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700">
+              <span className="inline-flex items-center gap-1 rounded-[8px] bg-[#EEF2FA] px-2.5 py-1 text-[11px] font-semibold text-[#0A1F4D]">
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
                 AI Post Assistant
               </span>
@@ -241,71 +280,83 @@ export function DashboardMockup() {
               ].map((slot) => (
                 <div
                   key={slot.day}
-                  className="rounded-lg border border-slate-200 bg-slate-50 p-3"
+                  className="rounded-[14px] border border-[#E8ECF3] bg-[#F7F9FC] p-3"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-slate-700">
+                    <span className="text-[11px] font-bold text-[#111827]">
                       {slot.day}
                     </span>
-                    <span className="rounded bg-white px-1.5 py-0.5 text-[10px] font-medium text-blue-700 ring-1 ring-blue-100">
+                    <span className="rounded-[6px] border border-[#E8ECF3] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#0A1F4D]">
                       {slot.state}
                     </span>
                   </div>
-                  <p className="mt-2 text-xs font-semibold text-slate-900">
+                  <p className="mt-2 text-xs font-semibold text-[#111827]">
                     {slot.channel}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-slate-600">
+                  <p className="mt-0.5 text-[11px] text-[#4B5563]">
                     {slot.topic}
                   </p>
                 </div>
               ))}
             </div>
-          </div>
+          </motion.div>
         )}
 
         {activeTab === "gbp" && (
-          <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+          <motion.div
+            key="gbp"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease }}
+            className="space-y-3 rounded-[18px] border border-[#E8ECF3] bg-white p-4 shadow-[0_4px_20px_rgba(15,23,42,0.03)]"
+          >
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold text-slate-900">
-                Google Business Profile & Review Management
+              <p className="font-heading text-xs font-bold text-[#111827] sm:text-sm">
+                Google Business Profile &amp; Review Management
               </p>
-              <span className="text-[11px] font-medium text-slate-500">
+              <span className="text-[11px] font-medium text-[#7D8796]">
                 Multi-location Ready
               </span>
             </div>
             <div className="grid gap-2.5 sm:grid-cols-2">
-              <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-                <p className="text-[11px] font-semibold text-slate-700">
-                  Profile Completeness & Posts
+              <div className="rounded-[14px] border border-[#E8ECF3] bg-[#F7F9FC] p-3.5">
+                <p className="text-[11px] font-bold text-[#0A1F4D]">
+                  Profile Completeness &amp; Posts
                 </p>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="mt-1 text-xs text-[#4B5563]">
                   Business hours, service categories, photos, and Google profile
                   posts managed in one place.
                 </p>
               </div>
-              <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-                <div className="flex items-center gap-1 text-amber-500">
+              <div className="rounded-[14px] border border-[#E8ECF3] bg-[#F7F9FC] p-3.5">
+                <div className="flex items-center gap-1.5 text-[#0A1F4D]">
                   <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                  <span className="text-[11px] font-semibold text-slate-800">
+                  <span className="text-[11px] font-bold">
                     Review Monitoring
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="mt-1 text-xs text-[#4B5563]">
                   Track incoming customer reviews across locations and draft
                   timely responses.
                 </p>
               </div>
             </div>
-          </div>
+          </motion.div>
         )}
 
         {activeTab === "seo" && (
-          <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+          <motion.div
+            key="seo"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease }}
+            className="space-y-3 rounded-[18px] border border-[#E8ECF3] bg-white p-4 shadow-[0_4px_20px_rgba(15,23,42,0.03)]"
+          >
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold text-slate-900">
-                Local SEO & Website Overview
+              <p className="font-heading text-xs font-bold text-[#111827] sm:text-sm">
+                Local SEO &amp; Website Overview
               </p>
-              <Globe className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+              <Globe className="h-4 w-4 text-[#0A1F4D]" aria-hidden="true" />
             </div>
             <div className="space-y-2">
               {[
@@ -324,23 +375,23 @@ export function DashboardMockup() {
               ].map((row) => (
                 <div
                   key={row.label}
-                  className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-3 py-2"
+                  className="flex items-center justify-between rounded-[12px] border border-[#E8ECF3] bg-[#F7F9FC] px-3.5 py-2.5"
                 >
                   <div>
-                    <p className="text-xs font-semibold text-slate-800">
+                    <p className="text-xs font-semibold text-[#111827]">
                       {row.label}
                     </p>
-                    <p className="text-[11px] text-slate-500">{row.detail}</p>
+                    <p className="text-[11px] text-[#4B5563]">{row.detail}</p>
                   </div>
-                  <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-teal-700">
+                  <span className="rounded-[8px] bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">
                     Active
                   </span>
                 </div>
               ))}
             </div>
-          </div>
+          </motion.div>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }

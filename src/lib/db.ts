@@ -1158,22 +1158,51 @@ export async function updateSiteSection(
 
 /* ---------------- SEO SETTINGS ---------------- */
 
+function mapSeoRow(r: Record<string, unknown>): SeoSettingRecord {
+  return {
+    page_key: String(r.page_key),
+    meta_title: String(r.meta_title),
+    meta_description: String(r.meta_description),
+    updated_at: new Date(String(r.updated_at)).toISOString(),
+  };
+}
+
+function mapMediaRow(r: Record<string, unknown>): MediaAssetRecord {
+  return {
+    id: String(r.id),
+    filename: String(r.filename),
+    url: String(r.url),
+    mime_type: String(r.mime_type),
+    size_bytes: Number(r.size_bytes),
+    alt_text: String(r.alt_text ?? ""),
+    created_at: new Date(String(r.created_at)).toISOString(),
+  };
+}
+
+function mapEnquiryRow(r: Record<string, unknown>): DemoEnquiryRecord {
+  return {
+    id: String(r.id),
+    name: String(r.name),
+    contact: String(r.contact),
+    business_name: String(r.business_name),
+    business_type: String(r.business_type),
+    locations: String(r.locations),
+    created_at: new Date(String(r.created_at)).toISOString(),
+  };
+}
+
 export async function listSeoSettings(): Promise<SeoSettingRecord[]> {
   if (hasMysqlConfig()) {
     const pool = await getMysqlPool();
     const [rows] = await pool.query<RowDataPacket[]>(
       "SELECT * FROM seo_settings ORDER BY page_key ASC"
     );
-    return rows.map((r) => ({
-      page_key: String(r.page_key),
-      meta_title: String(r.meta_title),
-      meta_description: String(r.meta_description),
-      updated_at: new Date(String(r.updated_at)).toISOString(),
-    }));
+    return rows.map(mapSeoRow);
   }
-  return getSqliteDb()
+  const rows = getSqliteDb()
     .prepare("SELECT * FROM seo_settings ORDER BY page_key ASC")
-    .all() as unknown as SeoSettingRecord[];
+    .all() as Record<string, unknown>[];
+  return rows.map(mapSeoRow);
 }
 
 export async function getSeoSetting(
@@ -1185,18 +1214,12 @@ export async function getSeoSetting(
       "SELECT * FROM seo_settings WHERE page_key = ?",
       [pageKey]
     );
-    if (!rows[0]) return null;
-    return {
-      page_key: String(rows[0].page_key),
-      meta_title: String(rows[0].meta_title),
-      meta_description: String(rows[0].meta_description),
-      updated_at: new Date(String(rows[0].updated_at)).toISOString(),
-    };
+    return rows[0] ? mapSeoRow(rows[0]) : null;
   }
   const row = getSqliteDb()
     .prepare("SELECT * FROM seo_settings WHERE page_key = ?")
-    .get(pageKey) as SeoSettingRecord | undefined;
-  return row ?? null;
+    .get(pageKey) as Record<string, unknown> | undefined;
+  return row ? mapSeoRow(row) : null;
 }
 
 export async function updateSeoSetting(
@@ -1233,19 +1256,12 @@ export async function listMediaAssets(): Promise<MediaAssetRecord[]> {
     const [rows] = await pool.query<RowDataPacket[]>(
       "SELECT * FROM media_assets ORDER BY created_at DESC"
     );
-    return rows.map((r) => ({
-      id: String(r.id),
-      filename: String(r.filename),
-      url: String(r.url),
-      mime_type: String(r.mime_type),
-      size_bytes: Number(r.size_bytes),
-      alt_text: String(r.alt_text ?? ""),
-      created_at: new Date(String(r.created_at)).toISOString(),
-    }));
+    return rows.map(mapMediaRow);
   }
-  return getSqliteDb()
+  const rows = getSqliteDb()
     .prepare("SELECT * FROM media_assets ORDER BY created_at DESC")
-    .all() as unknown as MediaAssetRecord[];
+    .all() as Record<string, unknown>[];
+  return rows.map(mapMediaRow);
 }
 
 export async function createMediaAsset(
@@ -1294,19 +1310,12 @@ export async function listDemoEnquiries(): Promise<DemoEnquiryRecord[]> {
     const [rows] = await pool.query<RowDataPacket[]>(
       "SELECT * FROM demo_enquiries ORDER BY created_at DESC LIMIT 50"
     );
-    return rows.map((r) => ({
-      id: String(r.id),
-      name: String(r.name),
-      contact: String(r.contact),
-      business_name: String(r.business_name),
-      business_type: String(r.business_type),
-      locations: String(r.locations),
-      created_at: new Date(String(r.created_at)).toISOString(),
-    }));
+    return rows.map(mapEnquiryRow);
   }
-  return getSqliteDb()
+  const rows = getSqliteDb()
     .prepare("SELECT * FROM demo_enquiries ORDER BY created_at DESC LIMIT 50")
-    .all() as unknown as DemoEnquiryRecord[];
+    .all() as Record<string, unknown>[];
+  return rows.map(mapEnquiryRow);
 }
 
 export async function saveDemoEnquiry(

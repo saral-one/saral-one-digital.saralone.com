@@ -7,7 +7,7 @@ import {
 } from "@/lib/admin-auth";
 
 const loginSchema = z.object({
-  email: z.string().email("Please enter a valid admin email."),
+  email: z.string().trim().min(1, "Please enter your admin username or email."),
   password: z.string().min(1, "Please enter your password."),
 });
 

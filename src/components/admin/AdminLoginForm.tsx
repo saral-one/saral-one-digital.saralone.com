@@ -77,11 +77,11 @@ export function AdminLoginForm({ isConfigured }: { isConfigured: boolean }) {
               htmlFor="admin-email"
               className="block text-xs font-semibold uppercase tracking-wider text-[#111827]"
             >
-              Admin Email
+              Admin Username or Email
             </label>
             <input
               id="admin-email"
-              type="email"
+              type="text"
               required
               autoComplete="username"
               value={email}
