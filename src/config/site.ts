@@ -11,6 +11,7 @@ export const siteConfig = {
   parentContactUrl: "https://saralone.com/contact",
   navLinks: [
     { label: "Features", href: "/features" },
+    { label: "Videos", href: "/videos" },
     { label: "How It Works", href: "/how-it-works" },
     { label: "FAQ", href: "/faq" },
     { label: "Saral One Home", href: "https://saralone.com", external: true },
@@ -18,6 +19,7 @@ export const siteConfig = {
   footerLinks: {
     product: [
       { label: "Features", href: "/features" },
+      { label: "Video Showcase", href: "/videos" },
       { label: "How It Works", href: "/how-it-works" },
       { label: "FAQ", href: "/faq" },
       { label: "Book a Demo", href: "/contact" },

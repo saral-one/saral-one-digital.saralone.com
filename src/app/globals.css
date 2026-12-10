@@ -4,49 +4,116 @@
   /* Surface & Background Tokens */
   --bg-page: #ffffff;
   --bg-subtle: #f8fafc;
+  --bg-warm: #fffbf7;
   --bg-muted: #f1f5f9;
   --bg-card: #ffffff;
-  --bg-dark: #0f172a;
+  --bg-navy: #0b1426;
+  --bg-navy-elevated: #13203b;
 
   /* Foreground & Text Tokens */
-  --text-primary: #0f172a;
+  --text-primary: #0b1426;
   --text-secondary: #475569;
   --text-muted: #64748b;
   --text-on-dark: #f8fafc;
 
   /* Brand Tokens (Saral Digital by Saral One) */
-  --brand-primary: #1d4ed8;
-  --brand-primary-hover: #1e40af;
-  --brand-primary-soft: #eff6ff;
+  --brand-navy: #0b1426;
+  --brand-orange: #f97316;
+  --brand-orange-hover: #ea580c;
+  --brand-orange-soft: #fff7ed;
+  --brand-blue: #1d4ed8;
+  --brand-blue-soft: #eff6ff;
   --brand-accent: #0f766e;
-  --brand-accent-soft: #f0fdfa;
 
   /* Border & Shadow Tokens */
   --border-subtle: #e2e8f0;
   --border-strong: #cbd5e1;
-  --shadow-card: 0 1px 3px 0 rgb(15 23 42 / 0.06), 0 1px 2px -1px rgb(15 23 42 / 0.04);
-  --shadow-elevated: 0 18px 40px -15px rgb(15 23 42 / 0.12), 0 4px 12px -4px rgb(15 23 42 / 0.06);
+  --shadow-card: 0 2px 8px -2px rgb(11 20 38 / 0.06), 0 1px 3px -1px rgb(11 20 38 / 0.04);
+  --shadow-elevated: 0 24px 48px -16px rgb(11 20 38 / 0.14), 0 8px 20px -8px rgb(11 20 38 / 0.08);
+  --shadow-glow-orange: 0 12px 30px -10px rgb(249 115 22 / 0.35);
 
   /* Radius Tokens */
-  --radius-card: 1rem;
-  --radius-button: 0.625rem;
+  --radius-card: 1.25rem;
+  --radius-button: 0.75rem;
   --radius-pill: 9999px;
 }
 
 @theme inline {
   --color-background: var(--bg-page);
   --color-foreground: var(--text-primary);
-  --color-brand: var(--brand-primary);
-  --color-brand-hover: var(--brand-primary-hover);
-  --color-brand-soft: var(--brand-primary-soft);
+  --color-navy: var(--brand-navy);
+  --color-orange-accent: var(--brand-orange);
+  --color-brand: var(--brand-blue);
   --color-accent: var(--brand-accent);
-  --color-accent-soft: var(--brand-accent-soft);
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+/* Custom SaaS Animations */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes floatDelayed {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(7px);
+  }
+}
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes orbDrift {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate(12px, -10px) scale(1.04);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: floatDelayed 6.5s ease-in-out infinite;
+}
+
+.animate-dash-flow {
+  stroke-dasharray: 6 8;
+  animation: dashFlow 2.6s linear infinite;
+}
+
+.animate-orb-drift {
+  animation: orbDrift 11s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -63,15 +130,8 @@ html {
   }
 }
 
-body {
-  background-color: var(--bg-page);
-  color: var(--text-primary);
-  font-family: var(--font-sans);
-  overflow-x: hidden;
-}
-
 /* Accessible focus ring */
 :focus-visible {
-  outline: 2px solid var(--brand-primary);
+  outline: 2px solid var(--brand-orange);
   outline-offset: 2px;
 }

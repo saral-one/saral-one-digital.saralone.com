@@ -7,7 +7,15 @@
 const BASE_URL = process.env.AUDIT_BASE_URL || "http://localhost:3000";
 const EXPECTED_CANONICAL_ORIGIN = "https://digital.saralone.com";
 
-const PUBLIC_ROUTES = ["/", "/features", "/how-it-works", "/faq", "/contact"];
+const PUBLIC_ROUTES = [
+  "/",
+  "/features",
+  "/features/google-business-profile",
+  "/videos",
+  "/how-it-works",
+  "/faq",
+  "/contact",
+];
 
 async function fetchText(path) {
   const res = await fetch(`${BASE_URL}${path}`, { redirect: "manual" });
