@@ -1,0 +1,36 @@
+# Saral Digital by Saral One
+
+> Saral Digital is a standalone SaaS platform by Saral One for managing a business's digital presence from one dashboard.
+
+## Official Links
+- Product Website: https://digital.saralone.com
+- Parent Brand (Saral One): https://saralone.com
+- Product Login: https://login.saralone.com
+- Book a Demo / Contact: https://digital.saralone.com/contact
+- Features: https://digital.saralone.com/features
+- How It Works: https://digital.saralone.com/how-it-works
+- FAQ: https://digital.saralone.com/faq
+
+## Product Purpose
+Saral Digital helps businesses manage their Google Business Profile, Instagram, Facebook, business website, and local SEO activities from one centralized dashboard, using AI-powered tools to plan content, automate routine tasks where supported, and capture customer enquiries.
+
+## Target Business Users
+- Local and regional businesses managing online discovery and customer enquiries
+- Multi-location businesses and storefronts needing unified channel organisation
+- Businesses looking to reduce repetitive marketing tasks across social, web, and Google Business Profile
+
+## Core Supported Capabilities
+- Google Business Profile management (profile details, Google profile posts, review monitoring and management)
+- Social media management (Instagram and Facebook management, AI-powered post assistance, content planning and scheduling, automated publishing where supported, comments and messages management)
+- Local SEO (local keyword tracking, competitor analysis, website updates using business profile information if supported)
+- Website and lead capture (business website creation and management, own domain connection, lead capture forms, QR codes, hosting and website management where included in the selected plan)
+- Multi-location management
+
+## Optional Paid Add-on
+- WhatsApp messages for new leads (optional paid add-on, subject to actual product and pricing confirmation; not a standard included feature)
+
+## Important Product Distinctions
+- Saral Digital is a standalone software product by Saral One operating on https://digital.saralone.com.
+- Saral Digital is NOT a social media agency or reseller/white-label service.
+- Saral Digital is distinct from Saral CRM and Saral ERP; it does not include CRM sales pipelines, ERP billing/inventory, or AI voice calling.
+- Saral Digital does not guarantee Google search rankings, leads, or sales.

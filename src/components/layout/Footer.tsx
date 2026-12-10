@@ -1,0 +1,87 @@
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { siteConfig } from "@/config/site";
+import { BrandLogo } from "@/components/ui/BrandLogo";
+
+export function Footer() {
+  return (
+    <footer className="border-t border-slate-200 bg-slate-950 text-slate-300">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid gap-10 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <BrandLogo variant="dark" />
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
+              Saral Digital is a standalone digital presence management software
+              product by Saral One. Manage Google Business Profile, Instagram,
+              Facebook, website, and local SEO activities from one dashboard.
+            </p>
+            <p className="mt-4 text-xs text-slate-500">
+              Product Domain: digital.saralone.com
+            </p>
+          </div>
+
+          <div className="md:col-span-3 md:col-start-7">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Product
+            </h2>
+            <ul className="mt-4 space-y-3 text-sm">
+              {siteConfig.footerLinks.product.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="text-slate-300 transition-colors hover:text-white"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="md:col-span-3">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Saral One
+            </h2>
+            <ul className="mt-4 space-y-3 text-sm">
+              {siteConfig.footerLinks.platform.map((link) =>
+                "external" in link && link.external ? (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-slate-300 transition-colors hover:text-white"
+                    >
+                      <span>{link.label}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                    </a>
+                  </li>
+                ) : (
+                  <li key={link.label}>
+                    <Link
+                      href={link.href}
+                      className="text-slate-300 transition-colors hover:text-white"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                )
+              )}
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-slate-800/80 pt-8 text-xs text-slate-500 sm:flex-row sm:items-center">
+          <p>
+            Saral Digital by Saral One. Independent software product at{" "}
+            <span className="text-slate-400">digital.saralone.com</span>.
+          </p>
+          <p>
+            No guaranteed search rankings or leads. Optional add-ons subject to
+            plan confirmation.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
