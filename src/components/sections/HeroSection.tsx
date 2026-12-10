@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { DashboardMockup } from "@/components/ui/DashboardMockup";
 import { LinkButton } from "@/components/ui/Button";
+import { BlurReveal } from "@/components/ui/blur-reveal";
 import type { SiteSectionRecord } from "@/lib/db";
 
 interface HeroSectionProps {
@@ -80,10 +81,17 @@ export function HeroSection({ section }: HeroSectionProps) {
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
-          <h1 className="font-heading text-4xl font-bold tracking-tight text-[#0A1F4D] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
-            {heading}{" "}
-            <span className="text-[#102C68]">{headingHighlight}</span>
-          </h1>
+          <BlurReveal
+            as="h1"
+            className="font-heading text-center text-4xl font-bold tracking-tight text-[#0A1F4D] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]"
+            speedReveal={1}
+            speedSegment={0.7}
+            delay={0.15}
+            inView={true}
+            once={true}
+          >
+            {[heading, headingHighlight].filter(Boolean).join(" ").trim()}
+          </BlurReveal>
 
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#4B5563] sm:text-lg">
             {description}
