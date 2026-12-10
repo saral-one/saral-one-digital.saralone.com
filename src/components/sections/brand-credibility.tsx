@@ -57,13 +57,17 @@ export const founderFeaturedByLogos: CredibilityLogoItem[] = [
 
 function OrganizationLogo({ item }: { item: CredibilityLogoItem }) {
   return (
-    <div className="flex h-11 items-center justify-center px-1 sm:h-12">
+    <div
+      tabIndex={0}
+      aria-label={item.alt}
+      className="group flex h-11 cursor-pointer items-center justify-center rounded-[8px] px-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0A1F4D] sm:h-12"
+    >
       <Image
         src={item.src}
         alt={item.alt}
         width={item.width}
         height={item.height}
-        className="h-9 w-auto max-w-[175px] object-contain opacity-80 grayscale sm:h-10 sm:max-w-[195px]"
+        className="h-9 w-auto max-w-[175px] object-contain opacity-80 grayscale transition-[filter,opacity] duration-300 ease-out group-focus-visible:opacity-100 group-focus-visible:grayscale-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-hover:grayscale-0 motion-reduce:transition-none sm:h-10 sm:max-w-[195px]"
       />
     </div>
   );
