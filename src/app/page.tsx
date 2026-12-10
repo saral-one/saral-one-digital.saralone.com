@@ -20,6 +20,7 @@ import { HowItWorksSection } from "@/components/sections/HowItWorksSection";
 import { BenefitsSection } from "@/components/sections/BenefitsSection";
 import { DemoCtaSection } from "@/components/sections/DemoCtaSection";
 import { FaqSection } from "@/components/sections/FaqSection";
+import { BrandCredibility } from "@/components/sections/brand-credibility";
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
@@ -75,6 +76,7 @@ async function HomeContent() {
       <BenefitsSection />
       <DemoCtaSection />
       <FaqSection />
+      <BrandCredibility />
     </>
   );
 }
