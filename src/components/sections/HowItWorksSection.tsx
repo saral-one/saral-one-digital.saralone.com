@@ -1,4 +1,39 @@
 import { howItWorksSteps } from "@/config/content";
+import { NotchedProjectCard } from "@/components/ui/notched-project-card";
+
+const stepVisuals: Record<
+  string,
+  { imageSrc: string; imageAlt: string; href: string; tags: string[] }
+> = {
+  "01": {
+    imageSrc: "/images/steps/step-01-connect.svg",
+    imageAlt:
+      "Saral Digital workspace showing connected Google Business Profile, Instagram, Facebook, and website channels",
+    href: "/features/google-business-profile",
+    tags: ["Step 01", "Channels"],
+  },
+  "02": {
+    imageSrc: "/images/steps/step-02-preferences.svg",
+    imageAlt:
+      "Saral Digital preferences panel for configuring business details, locations, and AI content tone",
+    href: "/features/ai-content-assistant",
+    tags: ["Step 02", "Preferences"],
+  },
+  "03": {
+    imageSrc: "/images/steps/step-03-automate.svg",
+    imageAlt:
+      "Saral Digital content calendar and automated scheduling board across supported channels",
+    href: "/features/ai-automation",
+    tags: ["Step 03", "Automation"],
+  },
+  "04": {
+    imageSrc: "/images/steps/step-04-review.svg",
+    imageAlt:
+      "Saral Digital activity overview tracking scheduled posts, local keywords, and incoming customer enquiries",
+    href: "/features/local-seo",
+    tags: ["Step 04", "Activity"],
+  },
+};
 
 export function HowItWorksSection() {
   return (
@@ -17,23 +52,29 @@ export function HowItWorksSection() {
           </h2>
         </div>
 
-        <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {howItWorksSteps.map((step) => (
-            <li
-              key={step.stepNumber}
-              className="relative flex flex-col rounded-[20px] border border-[#E8ECF3] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.05)]"
-            >
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#0A1F4D] font-mono text-sm font-bold text-white">
-                {step.stepNumber}
-              </span>
-              <h3 className="font-heading mt-5 text-lg font-bold text-[#111827]">
-                {step.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
-                {step.description}
-              </p>
-            </li>
-          ))}
+        <ol className="mt-12 grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4">
+          {howItWorksSteps.map((step) => {
+            const meta = stepVisuals[step.stepNumber] || {
+              imageSrc: "/images/steps/step-01-connect.svg",
+              imageAlt: step.title,
+              href: "/features",
+              tags: [`Step ${step.stepNumber}`],
+            };
+
+            return (
+              <li key={step.stepNumber} className="h-full">
+                <NotchedProjectCard
+                  title={step.title}
+                  description={step.description}
+                  imageSrc={meta.imageSrc}
+                  imageAlt={meta.imageAlt}
+                  href={meta.href}
+                  tags={meta.tags}
+                  surfaceColor="#F7F9FC"
+                />
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>
