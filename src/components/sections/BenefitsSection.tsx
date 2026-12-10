@@ -11,12 +11,9 @@ export function BenefitsSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-start gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#7D8796]">
-              {benefitsContent.eyebrow}
-            </p>
             <h2
               id="benefits-heading"
-              className="font-heading mt-2 text-2xl font-bold tracking-tight text-[#0A1F4D] sm:text-3xl"
+              className="font-heading text-2xl font-bold tracking-tight text-[#0A1F4D] sm:text-3xl"
             >
               {benefitsContent.heading}
             </h2>

@@ -28,16 +28,24 @@ interface FeatureIllustrationProps {
   illustrationKey: string;
   accentTheme?: string;
   title: string;
+  size?: "default" | "compact";
 }
 
 export function FeatureIllustration({
   illustrationKey,
   accentTheme = "blue",
   title,
+  size = "default",
 }: FeatureIllustrationProps) {
+  const isCompact = size === "compact";
+  const circleSizeClass = isCompact ? "h-28 w-28 p-2.5" : "h-44 w-44 p-4";
+  const innerScaleClass = isCompact ? "scale-[0.78]" : "";
+
   if (illustrationKey.startsWith("/") || illustrationKey.startsWith("http")) {
     return (
-      <div className="relative mx-auto flex h-44 w-44 items-center justify-center overflow-hidden rounded-full bg-[#F7F9FC] p-3 shadow-inner">
+      <div
+        className={`relative mx-auto flex ${circleSizeClass} items-center justify-center overflow-hidden rounded-full bg-[#F7F9FC] shadow-inner`}
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={illustrationKey}
@@ -52,9 +60,10 @@ export function FeatureIllustration({
 
   return (
     <div
-      className={`relative mx-auto flex h-44 w-44 items-center justify-center rounded-full bg-gradient-to-br ${gradient} p-4 shadow-inner transition-transform duration-500 group-hover:scale-[1.03]`}
+      className={`relative mx-auto flex ${circleSizeClass} items-center justify-center rounded-full bg-gradient-to-br ${gradient} shadow-inner transition-transform duration-500 group-hover:scale-[1.03]`}
       aria-hidden="true"
     >
+      <div className={`flex items-center justify-center ${innerScaleClass}`}>
       {/* Subtle decorative particles */}
       <span className="absolute left-5 top-6 h-2 w-2 rounded-full bg-white/90 shadow-sm" />
       <span className="absolute bottom-6 right-5 h-2.5 w-2.5 rounded-full bg-[#0A1F4D]/20" />
@@ -233,6 +242,7 @@ export function FeatureIllustration({
           <Utensils className="h-10 w-10 text-[#0A1F4D]" />
         </div>
       )}
+      </div>
     </div>
   );
 }

@@ -51,7 +51,6 @@ const floatingNodes = [
 ];
 
 export function HeroSection({ section }: HeroSectionProps) {
-  const eyebrow = section?.eyebrow || "SARAL DIGITAL BY SARAL ONE";
   const heading = section?.heading || "Your entire digital presence.";
   const headingHighlight =
     section?.heading_highlight || "One intelligent dashboard.";
@@ -81,12 +80,7 @@ export function HeroSection({ section }: HeroSectionProps) {
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
-          <p className="inline-flex items-center gap-2 rounded-[8px] border border-[#E8ECF3] bg-white px-3.5 py-1.5 text-xs font-semibold tracking-wider text-[#0A1F4D] shadow-[0_8px_30px_rgba(15,23,42,0.04)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#0A1F4D]" />
-            {eyebrow}
-          </p>
-
-          <h1 className="font-heading mt-6 text-4xl font-bold tracking-tight text-[#0A1F4D] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
+          <h1 className="font-heading text-4xl font-bold tracking-tight text-[#0A1F4D] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
             {heading}{" "}
             <span className="text-[#102C68]">{headingHighlight}</span>
           </h1>

@@ -21,7 +21,6 @@ export function PowerfulFeaturesSection({
 }: PowerfulFeaturesSectionProps) {
   if (section && !section.is_visible) return null;
 
-  const eyebrow = section?.eyebrow || "BUILT FOR MODERN TEAMS";
   const heading = section?.heading || "Everything you need to manage";
   const headingHighlight =
     section?.heading_highlight || "your digital presence";
@@ -36,12 +35,9 @@ export function PowerfulFeaturesSection({
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#7D8796]">
-            {eyebrow}
-          </p>
           <h2
             id="powerful-features-heading"
-            className="font-heading mt-3 text-3xl font-bold tracking-tight text-[#0A1F4D] sm:text-4xl"
+            className="font-heading text-3xl font-bold tracking-tight text-[#0A1F4D] sm:text-4xl"
           >
             {heading}{" "}
             <span className="text-[#102C68]">{headingHighlight}</span>

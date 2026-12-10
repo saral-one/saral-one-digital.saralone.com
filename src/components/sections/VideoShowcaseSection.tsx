@@ -21,7 +21,6 @@ export function VideoShowcaseSection({
 
   if (section && !section.is_visible) return null;
 
-  const eyebrow = section?.eyebrow || "PRODUCT WALKTHROUGH";
   const heading = section?.heading || "See Saral Digital";
   const headingHighlight = section?.heading_highlight || "in action";
   const description =
@@ -47,12 +46,9 @@ export function VideoShowcaseSection({
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#7D8796]">
-              {eyebrow}
-            </p>
             <h2
               id="video-showcase-heading"
-              className="font-heading mt-2.5 text-3xl font-bold tracking-tight text-[#0A1F4D] sm:text-4xl"
+              className="font-heading text-3xl font-bold tracking-tight text-[#0A1F4D] sm:text-4xl"
             >
               {heading}{" "}
               <span className="text-[#102C68]">{headingHighlight}</span>

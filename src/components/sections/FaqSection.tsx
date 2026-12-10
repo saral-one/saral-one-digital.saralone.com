@@ -10,12 +10,9 @@ export function FaqSection() {
     >
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#7D8796]">
-            Frequently Asked Questions
-          </p>
           <h2
             id="faq-heading"
-            className="font-heading mt-2 text-2xl font-bold tracking-tight text-[#0A1F4D] sm:text-3xl"
+            className="font-heading text-2xl font-bold tracking-tight text-[#0A1F4D] sm:text-3xl"
           >
             Common questions about Saral Digital
           </h2>

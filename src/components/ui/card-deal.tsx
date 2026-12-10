@@ -39,6 +39,12 @@ function easeOutCubic(t: number) {
   return 1 - Math.pow(1 - t, 3);
 }
 
+/** Smooth 3-point quadratic Bezier interpolation (from -> via -> to = 0) */
+function quadArc(from: number, via: number, to: number, t: number) {
+  const inv = 1 - t;
+  return inv * inv * from + 2 * inv * t * via + t * t * to;
+}
+
 export function CardDeal({
   items,
   header,
@@ -46,24 +52,26 @@ export function CardDeal({
   tintInk = "#FFFFFF",
   columns = { desktop: 4, tablet: 2, mobile: 1 },
   aspect = "auto",
-  length = 1500,
+  length = 1400,
   radius = 20,
-  headroom = 76,
+  headroom = 68,
   className = "",
 }: CardDealProps) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const paneRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  // Desktop/Tablet sticky progress [0, 1]
+  // Desktop sticky progress [0, 1]
   const [stickyProgress, setStickyProgress] = useState(0);
-  // Mobile per-card progress [0, 1]
-  const [mobileProgress, setMobileProgress] = useState<number[]>(() =>
+  // Tablet / Mobile per-card progress [0, 1] (prevents multi-row tall grids from clipping in sticky pane)
+  const [rowProgress, setRowProgress] = useState<number[]>(() =>
     items.map(() => 0)
   );
   const [paneHeight, setPaneHeight] = useState(640);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [viewportMode, setViewportMode] = useState<"desktop" | "tablet" | "mobile">(
+    "desktop"
+  );
   const [pointer, setPointer] = useState<{ x: number; y: number; active: boolean }>({
     x: 50,
     y: 40,
@@ -77,7 +85,14 @@ export function CardDeal({
     mq.addEventListener("change", updateMotion);
 
     const layout = () => {
-      setIsMobile(window.innerWidth < 640);
+      const w = window.innerWidth;
+      if (w < 640) {
+        setViewportMode("mobile");
+      } else if (w < 1024) {
+        setViewportMode("tablet");
+      } else {
+        setViewportMode("desktop");
+      }
       if (paneRef.current) {
         setPaneHeight(paneRef.current.clientHeight);
       }
@@ -108,7 +123,7 @@ export function CardDeal({
     if (reducedMotion) {
       const id = requestAnimationFrame(() => {
         setStickyProgress(1);
-        setMobileProgress(items.map(() => 1));
+        setRowProgress(items.map(() => 1));
       });
       return () => cancelAnimationFrame(id);
     }
@@ -118,30 +133,31 @@ export function CardDeal({
 
     const compute = () => {
       rafId = 0;
+      const w = window.innerWidth;
+      const vh = window.innerHeight;
 
-      if (window.innerWidth < 640) {
-        // Mobile 1-column sequential scroll:
-        // Only start dealing a card once the section header has entered and
-        // the card slot itself reaches the lower 82% -> 42% of the viewport.
-        const vh = window.innerHeight;
+      // On Tablet (< 1024px, 2 cols x 4 rows) and Mobile (< 640px, 1 col x 8 rows),
+      // rows stack taller than 100vh, so each card deals sequentially as its own row
+      // enters the visible viewport (after the section header is visible).
+      if (w < 1024) {
         const sectionRect = section.getBoundingClientRect();
         if (sectionRect.top > vh * 0.72) {
-          setMobileProgress(items.map(() => 0));
+          setRowProgress(items.map(() => 0));
           return;
         }
         const next = items.map((_, idx) => {
           const el = cardRefs.current[idx];
           if (!el) return 0;
           const r = el.getBoundingClientRect();
-          const startY = vh * 0.88;
-          const endY = vh * 0.44;
+          const startY = vh * 0.90;
+          const endY = vh * 0.52;
           return clamp((startY - r.top) / Math.max(startY - endY, 1), 0, 1);
         });
-        setMobileProgress(next);
+        setRowProgress(next);
         return;
       }
 
-      // Desktop & Tablet 3-Phase Sticky Synchronization:
+      // Desktop (>= 1024px, 4 cols x 2 rows) 3-Phase Sticky Synchronization:
       // Phase 1 (Entry): rect.top > headroom -> P = 0 (no premature animation)
       // Phase 2 & 3 (Sticky Travel): rect.top <= headroom -> P = (headroom - rect.top) / stickyTravel
       const rect = section.getBoundingClientRect();
@@ -173,7 +189,6 @@ export function CardDeal({
     window.addEventListener("scroll", scheduleCompute, { passive: true });
     window.addEventListener("resize", scheduleCompute, { passive: true });
 
-    // Initial check
     const initialRect = section.getBoundingClientRect();
     inView = initialRect.top < window.innerHeight && initialRect.bottom > 0;
     if (inView) {
@@ -189,7 +204,7 @@ export function CardDeal({
   }, [reducedMotion, items, paneHeight, headroom, length]);
 
   function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
-    if (reducedMotion || isMobile || !paneRef.current) return;
+    if (reducedMotion || viewportMode !== "desktop" || !paneRef.current) return;
     const rect = paneRef.current.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100;
     const y = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100;
@@ -207,10 +222,10 @@ export function CardDeal({
   const step = count > 1 ? (1 - FLIGHT) / (count - 1) : 0;
   const animP = clamp((stickyProgress - START) / Math.max(END - START, 0.01), 0, 1);
 
-  const sectionMinHeight =
-    reducedMotion || isMobile
-      ? undefined
-      : `${paneHeight + headroom + length}px`;
+  const isDesktopSticky = viewportMode === "desktop" && !reducedMotion;
+  const sectionMinHeight = isDesktopSticky
+    ? `${paneHeight + headroom + length}px`
+    : undefined;
 
   return (
     <div
@@ -226,7 +241,7 @@ export function CardDeal({
           top: `${headroom}px`,
           perspective: "1200px",
         }}
-        className="relative overflow-x-clip rounded-[24px] py-6 sm:sticky"
+        className="relative flex flex-col justify-center overflow-x-clip rounded-[24px] py-4 lg:sticky lg:min-h-[calc(100dvh-76px)]"
       >
         {/* Pointer-following Midnight Navy / indigo ambient light */}
         <div
@@ -239,14 +254,14 @@ export function CardDeal({
           className="pointer-events-none absolute inset-0 rounded-[24px] transition-opacity duration-300"
         />
 
-        {header && <div className="relative z-10 mb-10">{header}</div>}
+        {header && <div className="relative z-10 mb-6">{header}</div>}
 
-        <div className={`relative z-10 grid gap-5 sm:gap-6 ${gridColsClass}`}>
+        <div className={`relative z-10 grid gap-4 sm:gap-5 ${gridColsClass}`}>
           {items.map((item, index) => {
             let eased = 1;
             if (!reducedMotion) {
-              if (isMobile) {
-                eased = easeOutCubic(mobileProgress[index] ?? 0);
+              if (viewportMode !== "desktop") {
+                eased = easeOutCubic(rowProgress[index] ?? 0);
               } else {
                 const cardStart = index * step;
                 const localT = clamp((animP - cardStart) / FLIGHT, 0, 1);
@@ -254,15 +269,26 @@ export function CardDeal({
               }
             }
 
-            // Alternate dealing from lower-left and lower-right corners
+            // Upward 3D dealing arc: from -> via -> to (0, 0, 0)
+            // Cards rise upward into their grid slot and never overshoot below the viewport
             const side = index % 2 === 0 ? -1 : 1;
-            const translateX = (1 - eased) * side * (isMobile ? 42 : 120);
-            const translateY = (1 - eased) * (isMobile ? 72 : 150);
-            const rotateX = (1 - eased) * 26;
-            const rotateY = (1 - eased) * side * -16;
-            const rotateZ = (1 - eased) * side * 8;
-            const scale = 0.88 + 0.12 * eased;
-            const opacity = reducedMotion ? 1 : clamp(eased * 2.2, 0.12, 1);
+            const translateX = quadArc(
+              side * (viewportMode === "mobile" ? 36 : 96),
+              side * 18,
+              0,
+              eased
+            );
+            const translateY = quadArc(
+              viewportMode === "mobile" ? 56 : 72,
+              -12,
+              0,
+              eased
+            );
+            const rotateX = (1 - eased) * 22;
+            const rotateY = (1 - eased) * side * -14;
+            const rotateZ = (1 - eased) * side * 6;
+            const scale = quadArc(0.9, 1.02, 1, eased);
+            const opacity = reducedMotion ? 1 : clamp(eased * 2.4, 0.12, 1);
             const tintOpacity = reducedMotion ? 0 : Math.max(0, (1 - eased) * 0.9);
 
             return (
