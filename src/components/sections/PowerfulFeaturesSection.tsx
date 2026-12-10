@@ -1,9 +1,5 @@
 import Link from "next/link";
 import {
-  Sparkles,
-  MapPin,
-  Globe,
-  Building2,
   MessageCircle,
   ArrowRight,
   Check,
@@ -52,11 +48,7 @@ export function PowerfulFeaturesSection({
           <RevealOnScroll className="lg:col-span-7">
             <div className="flex h-full flex-col justify-between rounded-[20px] border border-[#E8ECF3] bg-white p-7 shadow-[0_8px_30px_rgba(15,23,42,0.05)]">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#EEF2FA] px-3 py-1 text-xs font-semibold text-[#0A1F4D]">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  AI Content &amp; Scheduling
-                </span>
-                <h3 className="font-heading mt-4 text-2xl font-bold text-[#111827]">
+                <h3 className="font-heading text-2xl font-bold text-[#111827]">
                   Plan, create and manage social content with AI
                 </h3>
                 <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[#4B5563]">
@@ -90,11 +82,7 @@ export function PowerfulFeaturesSection({
           <RevealOnScroll delayMs={80} className="lg:col-span-5">
             <div className="flex h-full flex-col justify-between rounded-[20px] border border-[#E8ECF3] bg-white p-7 shadow-[0_8px_30px_rgba(15,23,42,0.05)]">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#EEF2FA] px-3 py-1 text-xs font-semibold text-[#0A1F4D]">
-                  <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                  Local SEO &amp; GBP
-                </span>
-                <h3 className="font-heading mt-4 text-2xl font-bold text-[#111827]">
+                <h3 className="font-heading text-2xl font-bold text-[#111827]">
                   Build a stronger local presence
                 </h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563]">
@@ -118,11 +106,7 @@ export function PowerfulFeaturesSection({
           <RevealOnScroll delayMs={120} className="lg:col-span-5">
             <div className="flex h-full flex-col justify-between rounded-[20px] border border-[#E8ECF3] bg-white p-7 shadow-[0_8px_30px_rgba(15,23,42,0.05)]">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#EEF2FA] px-3 py-1 text-xs font-semibold text-[#0A1F4D]">
-                  <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-                  Website &amp; Lead Capture
-                </span>
-                <h3 className="font-heading mt-4 text-2xl font-bold text-[#111827]">
+                <h3 className="font-heading text-2xl font-bold text-[#111827]">
                   Easier ways for customers to reach you
                 </h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563]">
@@ -144,11 +128,7 @@ export function PowerfulFeaturesSection({
             <div className="flex h-full flex-col justify-between rounded-[20px] border border-[#0A1F4D] bg-[#0A1F4D] p-7 text-white shadow-[0_8px_30px_rgba(15,23,42,0.08)]">
               <div className="grid gap-6 sm:grid-cols-2">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-[8px] bg-white/10 px-3 py-1 text-xs font-semibold text-slate-200">
-                    <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Multi-location Ready
-                  </span>
-                  <h3 className="font-heading mt-4 text-2xl font-bold text-white">
+                  <h3 className="font-heading text-2xl font-bold text-white">
                     Manage multiple branches with less effort
                   </h3>
                   <p className="mt-2.5 text-sm leading-relaxed text-slate-300">

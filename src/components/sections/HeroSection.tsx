@@ -1,6 +1,5 @@
 import {
   ArrowRight,
-  CheckCircle2,
   MapPin,
   Globe,
   Sparkles,
@@ -10,7 +9,7 @@ import {
   Share2,
 } from "lucide-react";
 import { DashboardMockup } from "@/components/ui/DashboardMockup";
-import { LinkButton } from "@/components/ui/Button";
+import { MetallicButton } from "@/components/ui/metallic-button";
 import { BlurReveal } from "@/components/ui/blur-reveal";
 import type { SiteSectionRecord } from "@/lib/db";
 
@@ -98,43 +97,34 @@ export function HeroSection({ section }: HeroSectionProps) {
           </p>
 
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <LinkButton
+            <MetallicButton
               href={primaryHref}
-              variant="primary"
-              size="lg"
+              baseColor="#0A1F4D"
+              hoverColor="#102C68"
+              sheenColor="#FFFFFF"
+              bandCount={4}
+              idleSpeed={0.6}
+              hoverSpeed={1}
+              clickSpeed={2.4}
               className="w-full sm:w-auto"
             >
               <span>{primaryLabel}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </LinkButton>
-            <LinkButton
+            </MetallicButton>
+            <MetallicButton
               href={secondaryHref}
-              variant="secondary"
-              size="lg"
+              baseColor="#0A1F4D"
+              hoverColor="#102C68"
+              sheenColor="#FFFFFF"
+              bandCount={4}
+              idleSpeed={0.6}
+              hoverSpeed={1}
+              clickSpeed={2.4}
               className="w-full sm:w-auto"
             >
               {secondaryLabel}
-            </LinkButton>
+            </MetallicButton>
           </div>
-
-          <ul
-            className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs font-medium text-[#4B5563] sm:text-sm"
-            aria-label="Key capabilities"
-          >
-            {[
-              "Manage multiple digital channels",
-              "Automate repetitive marketing tasks",
-              "Support for multiple business locations",
-            ].map((point) => (
-              <li key={point} className="inline-flex items-center gap-1.5">
-                <CheckCircle2
-                  className="h-4 w-4 shrink-0 text-[#0A1F4D]"
-                  aria-hidden="true"
-                />
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
         </div>
 
         {/* Central Animated Dashboard Composition */}
