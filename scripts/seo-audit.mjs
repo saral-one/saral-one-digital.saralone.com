@@ -48,7 +48,7 @@ async function runAudit() {
   for (const route of PUBLIC_ROUTES) {
     const expectedUrl =
       route === "/"
-        ? `${EXPECTED_CANONICAL_ORIGIN}/`
+        ? EXPECTED_CANONICAL_ORIGIN
         : `${EXPECTED_CANONICAL_ORIGIN}${route}`;
     assert(
       sitemap.text.includes(`<loc>${expectedUrl}</loc>`),
@@ -103,7 +103,7 @@ async function runAudit() {
 
     const expectedCanonical =
       route === "/"
-        ? `${EXPECTED_CANONICAL_ORIGIN}/`
+        ? EXPECTED_CANONICAL_ORIGIN
         : `${EXPECTED_CANONICAL_ORIGIN}${route}`;
     assert(
       page.text.includes(`rel="canonical" href="${expectedCanonical}"`),

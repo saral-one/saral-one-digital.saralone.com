@@ -13,7 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date("2026-12-10");
 
   return PUBLIC_ROUTES.map((route) => ({
-    url: route.path === "/" ? `${siteConfig.url}/` : `${siteConfig.url}${route.path}`,
+    url: route.path === "/" ? siteConfig.url : `${siteConfig.url}${route.path}`,
     lastModified,
     changeFrequency: route.changeFrequency,
     priority: route.priority,

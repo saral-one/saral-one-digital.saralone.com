@@ -1,7 +1,7 @@
 import {
   MapPin,
-  Instagram,
-  Facebook,
+  Camera,
+  Share2,
   Globe,
   Search,
   Building2,
@@ -10,8 +10,8 @@ import { digitalChannels, type ChannelItem } from "@/config/content";
 
 const iconMap: Record<ChannelItem["iconName"], typeof MapPin> = {
   "map-pin": MapPin,
-  instagram: Instagram,
-  facebook: Facebook,
+  instagram: Camera,
+  facebook: Share2,
   globe: Globe,
   search: Search,
   "building-2": Building2,
