@@ -11,6 +11,7 @@ import {
 import { DashboardMockup } from "@/components/ui/DashboardMockup";
 import { MetallicButton } from "@/components/ui/metallic-button";
 import { BlurReveal } from "@/components/ui/blur-reveal";
+import { ContainerScroll } from "@/components/ui/container-scroll-animation";
 import type { SiteSectionRecord } from "@/lib/db";
 
 interface HeroSectionProps {
@@ -127,85 +128,89 @@ export function HeroSection({ section }: HeroSectionProps) {
           </div>
         </div>
 
-        {/* Central Animated Dashboard Composition */}
-        <div className="relative mx-auto mt-14 max-w-5xl lg:px-10">
+        {/* Central Animated Dashboard Composition with 3D ContainerScroll */}
+        <div className="relative mx-auto mt-10 max-w-5xl lg:px-10">
           {/* Soft radial blue ambient glow behind the dashboard */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -inset-x-6 top-6 bottom-4 rounded-[36px] bg-gradient-to-r from-blue-100/55 via-indigo-100/45 to-blue-100/55 blur-3xl"
           />
 
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 1000 420"
-            className="pointer-events-none absolute -inset-x-4 -top-6 hidden h-[calc(100%+3rem)] w-[calc(100%+2rem)] lg:block"
-            fill="none"
-          >
-            <path
-              d="M 40 70 Q 150 90 220 150"
-              stroke="#7D8796"
-              strokeOpacity="0.35"
-              strokeWidth="1.5"
-              className="animate-dash-flow"
-            />
-            <path
-              d="M 960 65 Q 850 95 780 150"
-              stroke="#0A1F4D"
-              strokeOpacity="0.3"
-              strokeWidth="1.5"
-              className="animate-dash-flow"
-            />
-            <path
-              d="M 35 290 Q 140 275 220 245"
-              stroke="#0A1F4D"
-              strokeOpacity="0.3"
-              strokeWidth="1.5"
-              className="animate-dash-flow"
-            />
-            <path
-              d="M 965 280 Q 850 270 780 240"
-              stroke="#7D8796"
-              strokeOpacity="0.35"
-              strokeWidth="1.5"
-              className="animate-dash-flow"
-            />
-          </svg>
+          <ContainerScroll>
+            <div className="relative">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 1000 420"
+                className="pointer-events-none absolute -inset-x-4 -top-6 hidden h-[calc(100%+3rem)] w-[calc(100%+2rem)] lg:block"
+                fill="none"
+              >
+                <path
+                  d="M 40 70 Q 150 90 220 150"
+                  stroke="#7D8796"
+                  strokeOpacity="0.35"
+                  strokeWidth="1.5"
+                  className="animate-dash-flow"
+                />
+                <path
+                  d="M 960 65 Q 850 95 780 150"
+                  stroke="#0A1F4D"
+                  strokeOpacity="0.3"
+                  strokeWidth="1.5"
+                  className="animate-dash-flow"
+                />
+                <path
+                  d="M 35 290 Q 140 275 220 245"
+                  stroke="#0A1F4D"
+                  strokeOpacity="0.3"
+                  strokeWidth="1.5"
+                  className="animate-dash-flow"
+                />
+                <path
+                  d="M 965 280 Q 850 270 780 240"
+                  stroke="#7D8796"
+                  strokeOpacity="0.35"
+                  strokeWidth="1.5"
+                  className="animate-dash-flow"
+                />
+              </svg>
 
-          {/* Floating Navy/White Platform Nodes (Desktop) */}
-          <div className="hidden lg:block">
-            {floatingNodes.map((node) => {
-              const Icon = node.icon;
-              return (
-                <div
-                  key={node.label}
-                  className={`absolute z-10 inline-flex items-center gap-2.5 rounded-[14px] border border-[#E8ECF3] bg-white/95 px-3.5 py-2 shadow-[0_12px_32px_-8px_rgba(10,31,77,0.14)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#0A1F4D]/30 hover:shadow-[0_18px_36px_-8px_rgba(10,31,77,0.2)] ${node.position}`}
-                >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-[8px] bg-[#0A1F4D] text-white">
-                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              {/* Floating Navy/White Platform Nodes (Desktop) */}
+              <div className="hidden lg:block">
+                {floatingNodes.map((node) => {
+                  const Icon = node.icon;
+                  return (
+                    <div
+                      key={node.label}
+                      className={`absolute z-10 inline-flex items-center gap-2.5 rounded-[14px] border border-[#E8ECF3] bg-white/95 px-3.5 py-2 shadow-[0_12px_32px_-8px_rgba(10,31,77,0.14)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#0A1F4D]/30 hover:shadow-[0_18px_36px_-8px_rgba(10,31,77,0.2)] ${node.position}`}
+                    >
+                      <span className="flex h-6 w-6 items-center justify-center rounded-[8px] bg-[#0A1F4D] text-white">
+                        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                      <span className="text-xs font-semibold text-[#111827]">
+                        {node.label}
+                      </span>
+                    </div>
+                  );
+                })}
+                <div className="animate-float-slow absolute -right-4 top-1/2 z-10 hidden -translate-y-1/2 items-center gap-2.5 rounded-[14px] border border-[#E8ECF3] bg-white/95 px-3.5 py-2 shadow-[0_12px_32px_-8px_rgba(10,31,77,0.14)] backdrop-blur-md transition-all duration-300 hover:border-[#0A1F4D]/30 hover:shadow-[0_18px_36px_-8px_rgba(10,31,77,0.2)] xl:inline-flex">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-[8px] bg-[#EEF2FA] text-[#0A1F4D]">
+                    <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                   <span className="text-xs font-semibold text-[#111827]">
-                    {node.label}
+                    WhatsApp Add-on
                   </span>
                 </div>
-              );
-            })}
-            <div className="animate-float-slow absolute -right-4 top-1/2 z-10 hidden -translate-y-1/2 items-center gap-2.5 rounded-[14px] border border-[#E8ECF3] bg-white/95 px-3.5 py-2 shadow-[0_12px_32px_-8px_rgba(10,31,77,0.14)] backdrop-blur-md transition-all duration-300 hover:border-[#0A1F4D]/30 hover:shadow-[0_18px_36px_-8px_rgba(10,31,77,0.2)] xl:inline-flex">
-              <span className="flex h-6 w-6 items-center justify-center rounded-[8px] bg-[#EEF2FA] text-[#0A1F4D]">
-                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
-              <span className="text-xs font-semibold text-[#111827]">
-                WhatsApp Add-on
-              </span>
-            </div>
-          </div>
+              </div>
 
-          {/* Central Dashboard */}
-          <div className="relative z-0 mx-auto max-w-4xl">
-            <DashboardMockup />
-          </div>
+              {/* Central Dashboard */}
+              <div className="relative z-0 mx-auto max-w-4xl">
+                <DashboardMockup />
+              </div>
+            </div>
+          </ContainerScroll>
 
           {/* Mobile / Tablet Compact Connected Pills */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 lg:hidden">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 lg:hidden">
             {floatingNodes.map((node) => {
               const Icon = node.icon;
               return (
