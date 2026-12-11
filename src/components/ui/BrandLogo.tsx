@@ -33,7 +33,7 @@ export function BrandLogo({
       </span>
       {showProductLabel && (
         <span
-          className={`rounded-[8px] border px-2.5 py-1 text-xs font-semibold tracking-tight ${
+          className={`hidden rounded-[8px] border px-2.5 py-1 text-xs font-semibold tracking-tight min-[360px]:inline-flex ${
             isDark
               ? "border-white/20 bg-white/10 text-white"
               : "border-[#E8ECF3] bg-[#F7F9FC] text-[#0A1F4D]"

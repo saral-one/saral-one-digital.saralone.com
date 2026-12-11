@@ -40,7 +40,7 @@ export function VideoPlayerModal({ video, onClose }: VideoPlayerModalProps) {
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-4xl overflow-hidden rounded-[20px] border border-[#E8ECF3]/20 bg-[#0A1F4D] text-white shadow-2xl"
+        className="relative max-h-[90dvh] w-full max-w-4xl overflow-y-auto rounded-[20px] border border-[#E8ECF3]/20 bg-[#0A1F4D] text-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-white/15 px-5 py-4 sm:px-6">

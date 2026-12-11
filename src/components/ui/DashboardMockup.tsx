@@ -41,17 +41,17 @@ export function DashboardMockup() {
       aria-label="Interactive preview of the Saral Digital workspace"
     >
       {/* Window chrome */}
-      <div className="flex items-center justify-between border-b border-[#E8ECF3] bg-[#F7F9FC] px-4 py-3 sm:px-5">
-        <div className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#0A1F4D]/40" />
-          <span className="ml-2 inline-flex items-center gap-1.5 rounded-[8px] border border-[#E8ECF3] bg-white px-2.5 py-1 font-mono text-[11px] text-[#4B5563] shadow-2xs">
-            <Lock className="h-2.5 w-2.5 text-[#0A1F4D]" aria-hidden="true" />
-            <span>digital.saralone.com/workspace</span>
+      <div className="flex items-center justify-between gap-2 border-b border-[#E8ECF3] bg-[#F7F9FC] px-3 py-2.5 sm:px-5 sm:py-3">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#CBD5E1]" />
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#CBD5E1]" />
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#0A1F4D]/40" />
+          <span className="ml-1 inline-flex min-w-0 items-center gap-1.5 rounded-[8px] border border-[#E8ECF3] bg-white px-2 py-1 font-mono text-[10px] text-[#4B5563] shadow-2xs sm:ml-2 sm:px-2.5 sm:text-[11px]">
+            <Lock className="h-2.5 w-2.5 shrink-0 text-[#0A1F4D]" aria-hidden="true" />
+            <span className="truncate">digital.saralone.com/workspace</span>
           </span>
         </div>
-        <span className="hidden items-center gap-1.5 rounded-[8px] border border-[#E8ECF3] bg-[#EEF2FA] px-2.5 py-1 text-[11px] font-semibold text-[#0A1F4D] sm:inline-flex">
+        <span className="hidden shrink-0 items-center gap-1.5 rounded-[8px] border border-[#E8ECF3] bg-[#EEF2FA] px-2.5 py-1 text-[11px] font-semibold text-[#0A1F4D] sm:inline-flex">
           <Building2 className="h-3 w-3" aria-hidden="true" />
           Illustrative Product View
         </span>
@@ -108,7 +108,7 @@ export function DashboardMockup() {
                 </span>
               </div>
 
-              <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div className="mt-3.5 grid grid-cols-1 gap-2.5 min-[375px]:grid-cols-2 sm:grid-cols-4">
                 {[
                   { name: "Google Business", status: "Active", icon: MapPin },
                   { name: "Instagram", status: "Active", icon: Sparkles },

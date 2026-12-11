@@ -26,25 +26,25 @@ export default function ContactPage() {
           { name: "Book a Demo", path: "/contact" },
         ]}
       />
-      <section className="py-14 sm:py-20">
+      <section className="py-12 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Breadcrumbs items={[{ label: "Book a Demo" }]} />
 
-          <div className="grid gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
+          <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="min-w-0 lg:col-span-5">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#7D8796]">
                 Book a Free Demo
               </p>
-              <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+              <h1 className="font-heading mt-2 text-[clamp(1.75rem,4vw,2.5rem)] font-bold tracking-tight text-[#0A1F4D]">
                 See how Saral Digital can fit your business
               </h1>
-              <p className="mt-4 text-base leading-relaxed text-slate-600">
+              <p className="mt-4 text-base leading-relaxed text-[#4B5563]">
                 Share a few details about your business and locations. We will
                 walk you through managing Google Business Profile, social
                 channels, website, and local SEO from one dashboard.
               </p>
 
-              <ul className="mt-8 space-y-3 text-sm text-slate-700">
+              <ul className="mt-8 space-y-3 text-sm text-[#111827]">
                 {[
                   "Walkthrough tailored to your channels and location count",
                   "Clarify plan inclusions for website hosting and domain connection",
@@ -52,7 +52,7 @@ export default function ContactPage() {
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
                     <CheckCircle2
-                      className="mt-0.5 h-4 w-4 shrink-0 text-teal-700"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#0A1F4D]"
                       aria-hidden="true"
                     />
                     <span>{item}</span>
@@ -60,18 +60,18 @@ export default function ContactPage() {
                 ))}
               </ul>
 
-              <div className="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <div className="mt-8 rounded-[20px] border border-[#E8ECF3] bg-[#F7F9FC] p-5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#7D8796]">
                   Existing User?
                 </p>
-                <p className="mt-1 text-sm text-slate-700">
+                <p className="mt-1 text-sm text-[#4B5563]">
                   Sign in directly to your Saral Digital workspace.
                 </p>
                 <a
                   href={siteConfig.loginUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 hover:text-blue-800"
+                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0A1F4D] hover:text-[#102C68]"
                 >
                   <span>Go to login.saralone.com</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -79,7 +79,7 @@ export default function ContactPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-7">
+            <div className="min-w-0 lg:col-span-7">
               <DemoEnquiryForm />
             </div>
           </div>

@@ -64,7 +64,7 @@ export function HeroSection({ section }: HeroSectionProps) {
   const secondaryHref = section?.secondary_cta_href || "/features";
 
   return (
-    <section className="relative overflow-hidden border-b border-[#E8ECF3] bg-gradient-to-b from-[#F7F9FC] via-white to-white py-14 sm:py-20 lg:py-24">
+    <section className="relative overflow-hidden border-b border-[#E8ECF3] bg-gradient-to-b from-[#F7F9FC] via-white to-white py-12 sm:py-16 lg:py-22">
       {/* Subtle background grid & blue/indigo lighting */}
       <div
         aria-hidden="true"
@@ -83,7 +83,7 @@ export function HeroSection({ section }: HeroSectionProps) {
         <div className="mx-auto max-w-3xl text-center">
           <BlurReveal
             as="h1"
-            className="font-heading text-center text-4xl font-bold tracking-tight text-[#0A1F4D] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]"
+            className="font-heading text-center text-[clamp(1.85rem,5vw,3.5rem)] font-bold leading-[1.1] tracking-tight text-[#0A1F4D]"
             speedReveal={1}
             speedSegment={0.7}
             delay={0.15}

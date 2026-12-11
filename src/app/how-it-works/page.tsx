@@ -26,16 +26,16 @@ export default function HowItWorksPage() {
           { name: "How It Works", path: "/how-it-works" },
         ]}
       />
-      <section className="border-b border-slate-200 bg-slate-50 py-14 sm:py-16">
+      <section className="border-b border-[#E8ECF3] bg-[#F7F9FC] py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Breadcrumbs items={[{ label: "How It Works" }]} />
-          <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#7D8796]">
             Workflow Overview
           </p>
-          <h1 className="mt-2 max-w-3xl text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+          <h1 className="font-heading mt-2 max-w-3xl text-[clamp(1.75rem,4vw,2.5rem)] font-bold tracking-tight text-[#0A1F4D]">
             How Saral Digital fits into your weekly workflow
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#4B5563]">
             Get started quickly by connecting your business channels, setting
             your preferences, and managing daily updates from one workspace.
           </p>

@@ -40,24 +40,24 @@ export function FeatureDeepDives() {
         aria-labelledby="social-automation-heading"
         className="py-16 sm:py-20"
       >
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-6">
-            <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+          <div className="min-w-0 lg:col-span-6">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#7D8796]">
               {socialAutomationContent.eyebrow}
             </p>
             <h2
               id="social-automation-heading"
-              className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl"
+              className="font-heading mt-2 text-2xl font-bold tracking-tight text-[#0A1F4D] sm:text-3xl"
             >
               {socialAutomationContent.heading}
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-slate-600">
+            <p className="mt-4 text-base leading-relaxed text-[#4B5563]">
               {socialAutomationContent.description}
             </p>
             <FeatureList items={socialAutomationContent.features} />
           </div>
 
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6">
               <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -107,8 +107,8 @@ export function FeatureDeepDives() {
         aria-labelledby="local-seo-heading"
         className="bg-slate-50/50 py-16 sm:py-20"
       >
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="order-2 lg:order-1 lg:col-span-6">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+          <div className="order-2 min-w-0 lg:order-1 lg:col-span-6">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2">
@@ -160,17 +160,17 @@ export function FeatureDeepDives() {
             </div>
           </div>
 
-          <div className="order-1 lg:order-2 lg:col-span-6">
-            <p className="text-xs font-bold uppercase tracking-wider text-teal-700">
+          <div className="order-1 min-w-0 lg:order-2 lg:col-span-6">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#7D8796]">
               {localSeoContent.eyebrow}
             </p>
             <h2
               id="local-seo-heading"
-              className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl"
+              className="font-heading mt-2 text-2xl font-bold tracking-tight text-[#0A1F4D] sm:text-3xl"
             >
               {localSeoContent.heading}
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-slate-600">
+            <p className="mt-4 text-base leading-relaxed text-[#4B5563]">
               {localSeoContent.description}
             </p>
             <FeatureList items={localSeoContent.features} />
@@ -184,24 +184,24 @@ export function FeatureDeepDives() {
         aria-labelledby="website-lead-heading"
         className="py-16 sm:py-20"
       >
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-6">
-            <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+          <div className="min-w-0 lg:col-span-6">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#7D8796]">
               {websiteLeadContent.eyebrow}
             </p>
             <h2
               id="website-lead-heading"
-              className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl"
+              className="font-heading mt-2 text-2xl font-bold tracking-tight text-[#0A1F4D] sm:text-3xl"
             >
               {websiteLeadContent.heading}
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-slate-600">
+            <p className="mt-4 text-base leading-relaxed text-[#4B5563]">
               {websiteLeadContent.description}
             </p>
             <FeatureList items={websiteLeadContent.features} />
           </div>
 
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">

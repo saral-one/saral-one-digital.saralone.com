@@ -405,7 +405,7 @@ export function AdminDashboardClient({
       </aside>
 
       {/* Main White Content Area */}
-      <div className="flex-1 bg-white p-5 sm:p-8">
+      <div className="min-w-0 flex-1 bg-white p-4 sm:p-8">
         <div className="flex flex-col justify-between gap-4 border-b border-[#E8ECF3] pb-5 sm:flex-row sm:items-center">
           <div>
             <h1 className="font-heading text-2xl font-bold text-[#111827]">
