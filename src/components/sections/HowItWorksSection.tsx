@@ -40,7 +40,7 @@ export function HowItWorksSection() {
     <section
       id="how-it-works"
       aria-labelledby="how-it-works-heading"
-      className="border-t border-[#E8ECF3] bg-[#F7F9FC] py-16 sm:py-20"
+      className="border-t border-[#E8ECF3] bg-[#F7F9FC] py-12 sm:py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
@@ -52,7 +52,7 @@ export function HowItWorksSection() {
           </h2>
         </div>
 
-        <ol className="mt-12 grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-8 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-6 lg:grid-cols-4 lg:gap-7">
           {howItWorksSteps.map((step) => {
             const meta = stepVisuals[step.stepNumber] || {
               imageSrc: "/images/steps/step-01-connect.svg",
