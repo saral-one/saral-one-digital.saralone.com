@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
-import { getUploadDir } from "@/app/api/admin/upload/route";
+import { getUploadDir } from "@/lib/upload";
 
 const SAFE_FILENAME_REGEX = /^[0-9]+-[a-f0-9]{8}\.(jpg|png|webp|avif)$/;
 

@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/admin-auth";
 import { createMediaAsset, deleteMediaAsset } from "@/lib/db";
+import { getUploadDir } from "@/lib/upload";
 
 const ALLOWED_TYPES: Record<string, string> = {
   "image/jpeg": ".jpg",
@@ -13,14 +14,6 @@ const ALLOWED_TYPES: Record<string, string> = {
 };
 
 const MAX_BYTES = 2 * 1024 * 1024; // 2 MB
-
-export function getUploadDir(): string {
-  const configured = process.env.UPLOAD_DIR?.trim();
-  if (configured) {
-    return path.resolve(configured);
-  }
-  return path.join(process.cwd(), "storage", "uploads");
-}
 
 export async function POST(request: Request) {
   const session = await getAdminSession();
