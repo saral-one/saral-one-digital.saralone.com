@@ -38,8 +38,10 @@ export function FeatureIllustration({
   size = "default",
 }: FeatureIllustrationProps) {
   const isCompact = size === "compact";
-  const circleSizeClass = isCompact ? "h-28 w-28 p-2.5" : "h-44 w-44 p-4";
-  const innerScaleClass = isCompact ? "scale-[0.78]" : "";
+  const circleSizeClass = isCompact
+    ? "h-20 w-20 p-2 sm:h-28 sm:w-28 sm:p-2.5"
+    : "h-44 w-44 p-4";
+  const innerScaleClass = isCompact ? "scale-[0.58] sm:scale-[0.78]" : "";
 
   if (illustrationKey.startsWith("/") || illustrationKey.startsWith("http")) {
     return (

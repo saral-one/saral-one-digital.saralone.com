@@ -54,10 +54,10 @@ export function CardDeal({
 
   const gridColsClass =
     columns.desktop === 4
-      ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+      ? "grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-6"
       : columns.desktop === 3
-        ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-        : "grid-cols-1 sm:grid-cols-2";
+        ? "grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6"
+        : "grid-cols-2 gap-3 sm:gap-5";
 
   return (
     <div
@@ -78,9 +78,9 @@ export function CardDeal({
         className="pointer-events-none absolute -inset-4 rounded-[28px] transition-opacity duration-300"
       />
 
-      {header && <div className="relative z-10 mb-10">{header}</div>}
+      {header && <div className="relative z-10 mb-6 sm:mb-10">{header}</div>}
 
-      <div className={`relative z-10 grid gap-5 sm:gap-6 ${gridColsClass}`}>
+      <div className={`relative z-10 grid ${gridColsClass}`}>
         {items.map((item, index) => {
           const initialState = prefersReducedMotion
             ? false
