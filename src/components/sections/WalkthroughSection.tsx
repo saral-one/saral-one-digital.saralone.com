@@ -38,7 +38,7 @@ export function WalkthroughSection() {
               href="/contact"
               className="mt-6 inline-flex items-center justify-center rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100"
             >
-              Book a Live Walkthrough
+              Book a Trial
             </Link>
           </div>
         </div>

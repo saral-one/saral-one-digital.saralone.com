@@ -42,7 +42,7 @@ export async function POST(request: Request) {
         ok: false,
         integrationPending: true,
         error:
-          "The demo enquiry webhook is not configured yet in this environment. Please contact Saral One directly at https://saralone.com/contact.",
+          "The trial enquiry webhook is not configured yet in this environment. Please contact Saral One directly at https://saralone.com/contact.",
       },
       { status: 503 }
     );
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
         {
           ok: false,
           error:
-            "Unable to deliver your demo request right now. Please try again or contact Saral One at https://saralone.com/contact.",
+            "Unable to deliver your trial request right now. Please try again or contact Saral One at https://saralone.com/contact.",
         },
         { status: 502 }
       );
@@ -86,7 +86,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       message:
-        "Thank you. Your Saral Digital demo request has been submitted.",
+        "Thank you. Your Saral Digital trial request has been submitted.",
     });
   } catch {
     return NextResponse.json(

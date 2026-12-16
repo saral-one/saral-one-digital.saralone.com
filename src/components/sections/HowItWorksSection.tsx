@@ -1,37 +1,24 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { howItWorksSteps } from "@/config/content";
-import { NotchedProjectCard } from "@/components/ui/notched-project-card";
 
-const stepVisuals: Record<
-  string,
-  { imageSrc: string; imageAlt: string; href: string; tags: string[] }
-> = {
+const stepVisuals: Record<string, { src: string; alt: string }> = {
   "01": {
-    imageSrc: "/images/steps/step-01-connect.svg",
-    imageAlt:
-      "Saral Digital workspace showing connected Google Business Profile, Instagram, Facebook, and website channels",
-    href: "/features/google-business-profile",
-    tags: ["Step 01", "Channels"],
+    src: "/images/steps/creatives/connect-channels.svg",
+    alt: "Business channels connected to one central workspace",
   },
   "02": {
-    imageSrc: "/images/steps/step-02-preferences.svg",
-    imageAlt:
-      "Saral Digital preferences panel for configuring business details, locations, and AI content tone",
-    href: "/features/ai-content-assistant",
-    tags: ["Step 02", "Preferences"],
+    src: "/images/steps/creatives/train-ai.svg",
+    alt: "AI assistant learning the business preferences",
   },
   "03": {
-    imageSrc: "/images/steps/step-03-automate.svg",
-    imageAlt:
-      "Saral Digital content calendar and automated scheduling board across supported channels",
-    href: "/features/ai-automation",
-    tags: ["Step 03", "Automation"],
+    src: "/images/steps/creatives/manage-automate.svg",
+    alt: "Social content scheduled with automation",
   },
   "04": {
-    imageSrc: "/images/steps/step-04-review.svg",
-    imageAlt:
-      "Saral Digital activity overview tracking scheduled posts, local keywords, and incoming customer enquiries",
-    href: "/features/local-seo",
-    tags: ["Step 04", "Activity"],
+    src: "/images/steps/creatives/review-activity.svg",
+    alt: "Dashboard showing business activity and reviews",
   },
 };
 
@@ -40,38 +27,63 @@ export function HowItWorksSection() {
     <section
       id="how-it-works"
       aria-labelledby="how-it-works-heading"
-      className="border-t border-[#E8ECF3] bg-[#F7F9FC] py-12 sm:py-20"
+      className="bg-[#F8FAFD] py-12 sm:py-16 lg:py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2
-            id="how-it-works-heading"
-            className="font-heading text-2xl font-bold tracking-tight text-[#0A1F4D] sm:text-3xl"
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7D8796]">
+              HOW IT WORKS
+            </p>
+            <h2
+              id="how-it-works-heading"
+              className="font-heading mt-2 text-2xl font-bold tracking-tight text-[#0A1F4D] sm:text-3xl lg:text-4xl"
+            >
+              Four steps to organise your digital presence
+            </h2>
+          </div>
+          <Link
+            href="/contact"
+            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#0A1F4D] hover:text-[#102C68]"
           >
-            Four steps to organise your digital presence
-          </h2>
+            Book a Demo <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
 
-        <ol className="mt-8 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-6 lg:grid-cols-4 lg:gap-7">
-          {howItWorksSteps.map((step) => {
-            const meta = stepVisuals[step.stepNumber] || {
-              imageSrc: "/images/steps/step-01-connect.svg",
-              imageAlt: step.title,
-              href: "/features",
-              tags: [`Step ${step.stepNumber}`],
-            };
+        <ol className="relative mt-9 grid gap-6 before:absolute before:bottom-8 before:left-[1.45rem] before:top-7 before:w-px before:bg-gradient-to-b before:from-[#DCE5F4] before:via-[#AFC1E2] before:to-[#DCE5F4] sm:gap-7 lg:mt-12 lg:grid-cols-4 lg:gap-5 lg:before:bottom-auto lg:before:left-[12.5%] lg:before:right-[12.5%] lg:before:top-6 lg:before:h-px lg:before:w-auto lg:before:bg-gradient-to-r">
+          {howItWorksSteps.map((step, index) => {
+            const visual = stepVisuals[step.stepNumber] ?? stepVisuals["01"];
 
             return (
-              <li key={step.stepNumber} className="h-full">
-                <NotchedProjectCard
-                  title={step.title}
-                  description={step.description}
-                  imageSrc={meta.imageSrc}
-                  imageAlt={meta.imageAlt}
-                  href={meta.href}
-                  tags={meta.tags}
-                  surfaceColor="#F7F9FC"
-                />
+              <li
+                key={step.stepNumber}
+                className="relative flex items-start gap-4 lg:flex-col lg:items-center lg:gap-0"
+              >
+                <span
+                  className="timeline-step-glow relative z-10 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#C8D5EC] bg-white shadow-[0_3px_12px_rgba(10,31,77,0.10)] ring-4 ring-[#F8FAFD]"
+                  style={{ animationDelay: `${index * 180}ms` }}
+                >
+                  <span className="font-heading text-xs font-bold tracking-wide text-[#0A1F4D]">
+                    {step.stepNumber}
+                  </span>
+                </span>
+
+                <div className="min-w-0 flex-1 pb-1 lg:mt-6 lg:w-full lg:max-w-[280px] lg:flex-none lg:pb-0">
+                  <div className="rounded-2xl bg-white/75 px-4 py-4 shadow-[0_8px_24px_rgba(10,31,77,0.035)] sm:px-5 sm:py-5 lg:px-4">
+                    <div className="flex h-28 items-center justify-center sm:h-32">
+                      <Image
+                        src={visual.src}
+                        alt={visual.alt}
+                        width={240}
+                        height={150}
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                    <h3 className="font-heading mt-3 text-base font-bold leading-snug text-[#0A1F4D] sm:text-lg">
+                      {step.title}
+                    </h3>
+                  </div>
+                </div>
               </li>
             );
           })}

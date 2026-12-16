@@ -52,7 +52,7 @@ export function VideoLibraryClient({ videos }: { videos: VideoRecord[] }) {
         </p>
         <div className="mt-6">
           <LinkButton href="/contact" variant="primary" size="md">
-            Book a Live Walkthrough
+            Book a Trial
           </LinkButton>
         </div>
       </div>

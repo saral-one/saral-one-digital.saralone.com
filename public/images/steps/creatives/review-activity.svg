@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" fill="none">
+  <defs><linearGradient id="bg" x1="15" y1="5" x2="220" y2="146" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF8EF"/><stop offset="1" stop-color="#FFF0DD"/></linearGradient></defs>
+  <rect x="10" y="8" width="220" height="134" rx="28" fill="url(#bg)"/>
+  <rect x="30" y="25" width="180" height="101" rx="18" fill="#fff"/>
+  <rect x="45" y="39" width="74" height="7" rx="3.5" fill="#DCE5F1"/>
+  <rect x="45" y="54" width="83" height="57" rx="11" fill="#F7F8FC"/>
+  <path d="M56 97h61" stroke="#E0E7F2" stroke-width="2" stroke-linecap="round"/>
+  <rect x="57" y="81" width="9" height="16" rx="3" fill="#AAC0F3"/><rect x="72" y="70" width="9" height="27" rx="3" fill="#849EF0"/><rect x="87" y="77" width="9" height="20" rx="3" fill="#B3A8F6"/><rect x="102" y="62" width="9" height="35" rx="3" fill="#0A1F4D"/>
+  <rect x="139" y="54" width="55" height="27" rx="11" fill="#FFF6E9"/><path d="m153 65 2.4 4.8 5.3.8-3.8 3.7.9 5.2-4.8-2.5-4.8 2.5.9-5.2-3.8-3.7 5.3-.8L153 65Z" fill="#F5AD3D"/>
+  <rect x="164" y="64" width="20" height="4" rx="2" fill="#C6D0DF"/><rect x="164" y="71" width="14" height="3" rx="1.5" fill="#DDE4ED"/>
+  <rect x="139" y="88" width="55" height="23" rx="10" fill="#ECF8F3"/><circle cx="152" cy="99.5" r="5" fill="#2CB885"/><path d="m150 99 1.5 1.5 3-3" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="162" y="97" width="22" height="5" rx="2.5" fill="#A8C7B8"/>
+</svg>

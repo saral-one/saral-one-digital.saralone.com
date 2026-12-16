@@ -29,7 +29,7 @@ export const heroContent = {
   headline: "Manage your digital presence from one dashboard.",
   description:
     "Manage your Google Business Profile, Instagram, Facebook, website and local SEO activities in one place. Use AI-powered tools to plan content, automate routine tasks and stay connected with your customers.",
-  primaryCta: { label: "Book a Free Demo", href: "/contact" },
+  primaryCta: { label: "Book a Trial", href: "/contact" },
   secondaryCta: { label: "Explore Features", href: "/features" },
   trustPoints: [
     "Manage multiple digital channels.",
@@ -44,7 +44,7 @@ export const walkthroughContent = {
     "A quick walkthrough of how your business can manage its digital presence and marketing activity from one dashboard.",
   placeholderTitle: "Product Walkthrough Video",
   placeholderSubtitle:
-    "Interactive walkthrough video coming soon. Book a live demo for a guided tour of the Saral Digital workspace.",
+    "Interactive walkthrough video coming soon. Book a trial for a guided tour of the Saral Digital workspace.",
 } as const;
 
 export const digitalChannels: ChannelItem[] = [
@@ -152,15 +152,15 @@ export const optionalAddonContent = {
 export const howItWorksSteps: StepItem[] = [
   {
     stepNumber: "01",
-    title: "Connect your channels.",
+    title: "Connect your Channel",
     description:
-      "Link your Google Business Profile, Instagram, Facebook, and website details inside your Saral Digital workspace.",
+      "Link your Google Business Profile, social channels, and website in one workspace.",
   },
   {
     stepNumber: "02",
-    title: "Set up your content and preferences.",
+    title: "Train your AI",
     description:
-      "Configure your business information, brand tone, target locations, and content preferences for AI-assisted drafting.",
+      "Set your business details, brand voice, and content preferences for AI-assisted creation.",
   },
   {
     stepNumber: "03",
@@ -194,7 +194,7 @@ export const demoCtaContent = {
   heading: "See how Saral Digital can fit your business.",
   description:
     "Book a walkthrough with the Saral One team to see how Saral Digital fits your channels, locations, and workflow.",
-  primaryCta: { label: "Book a Free Demo", href: "/contact" },
+  primaryCta: { label: "Book a Trial", href: "/contact" },
   secondaryCta: {
     label: "Login to Saral Digital",
     href: "https://login.saralone.com",
@@ -246,8 +246,8 @@ export const faqItems: FaqItem[] = [
   },
   {
     id: "how-to-get-started",
-    question: "How do I get started or book a demo?",
+    question: "How do I get started or book a trial?",
     answer:
-      "You can request a free demo using the enquiry form on our Book a Demo page. Existing users can sign in directly via login.saralone.com.",
+      "You can request a trial using the enquiry form on our Book a Trial page. Existing users can sign in directly via login.saralone.com.",
   },
 ];

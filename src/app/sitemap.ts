@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 import { listFeatures } from "@/lib/db";
+import { toolSlugs } from "@/app/tools/[slug]/page";
 
 const STATIC_PUBLIC_ROUTES = [
   { path: "/", changeFrequency: "weekly" as const, priority: 1.0 },
@@ -29,5 +30,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.75,
   }));
 
-  return [...staticEntries, ...featureEntries];
+  const toolEntries = toolSlugs.map((slug) => ({
+    url: `${siteConfig.url}/tools/${slug}`,
+    lastModified,
+    changeFrequency: "monthly" as const,
+    priority: 0.75,
+  }));
+
+  return [...staticEntries, ...featureEntries, ...toolEntries];
 }

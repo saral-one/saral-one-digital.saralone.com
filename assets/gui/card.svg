@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480">
+<style>
+.spin{transform-origin:240px 240px;animation:spin 40s linear infinite}
+.float{animation:float 3.6s ease-in-out infinite}
+.th{opacity:0;animation:th 6s linear infinite}
+.b{animation-delay:2s}.c{animation-delay:4s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-9px)}}
+@keyframes th{0%{opacity:0}4%,32%{opacity:1}36%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.first{opacity:1}}
+</style>
+<defs><radialGradient id="bg" cx="45%" cy="38%" r="70%"><stop offset="0" stop-color="#99F6E4"/><stop offset="1" stop-color="#0F766E"/></radialGradient></defs>
+<circle cx="240" cy="240" r="226" fill="url(#bg)"/>
+<g class="spin" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"><circle cx="240" cy="240" r="200" stroke-dasharray="2 18"/></g>
+<g class="float">
+<rect x="78" y="110" width="324" height="244" rx="20" fill="#fff"/>
+<path d="M78 148v-18q0-20 20-20h284q20 0 20 20v18z" fill="#0B1533"/>
+<circle cx="102" cy="129" r="5" fill="#FF6B00"/><circle cx="120" cy="129" r="5" fill="#FACC15"/><circle cx="138" cy="129" r="5" fill="#22C55E"/>
+<g class="th first"><rect x="98" y="166" width="284" height="80" rx="10" fill="#FF6B00"/><rect x="98" y="262" width="88" height="70" rx="10" fill="#FFE3D1"/><rect x="196" y="262" width="88" height="70" rx="10" fill="#FFE3D1"/><rect x="294" y="262" width="88" height="70" rx="10" fill="#FFE3D1"/></g>
+<g class="th b"><rect x="98" y="166" width="132" height="166" rx="10" fill="#4F46E5"/><rect x="244" y="166" width="138" height="76" rx="10" fill="#E0E7FF"/><rect x="244" y="256" width="138" height="76" rx="10" fill="#E0E7FF"/></g>
+<g class="th c"><rect x="98" y="166" width="284" height="40" rx="10" fill="#EC4899"/><rect x="98" y="220" width="136" height="112" rx="10" fill="#FCE7F3"/><rect x="246" y="220" width="136" height="112" rx="10" fill="#FCE7F3"/></g>
+</g>
+<rect x="150" y="394" width="180" height="46" rx="23" fill="#0B1533"/>
+<text x="240" y="424" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="bold" fill="#fff">IN 5 MINUTES</text>
+</svg>

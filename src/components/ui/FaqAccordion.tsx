@@ -11,7 +11,7 @@ export function FaqAccordion({ items }: { items: FaqItem[] }) {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <div className="space-y-3">
+    <div className="divide-y divide-[#E8ECF3] border-y border-[#E8ECF3]">
       {items.map((item, index) => {
         const isOpen = openId === item.id;
         const buttonId = `faq-button-${item.id}`;
@@ -28,11 +28,7 @@ export function FaqAccordion({ items }: { items: FaqItem[] }) {
               delay: prefersReducedMotion ? 0 : index * 0.04,
               ease,
             }}
-            className={`overflow-hidden rounded-[20px] border transition-all duration-200 ${
-              isOpen
-                ? "border-[#0A1F4D]/35 bg-[#F7F9FC] shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
-                : "border-[#E8ECF3] bg-white hover:border-[#0A1F4D]/25 hover:shadow-[0_8px_30px_rgba(15,23,42,0.04)]"
-            }`}
+            className="overflow-hidden"
           >
             <h3>
               <button
@@ -41,18 +37,14 @@ export function FaqAccordion({ items }: { items: FaqItem[] }) {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpenId(isOpen ? null : item.id)}
-                className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left text-base font-semibold text-[#111827] transition-colors hover:text-[#0A1F4D] sm:px-6"
+                className="flex w-full items-center justify-between gap-4 py-5 text-left text-base font-semibold text-[#111827] transition-colors hover:text-[#0A1F4D] sm:py-6"
               >
                 <span>{item.question}</span>
 
                 {/* Animated Plus / Minus Indicator */}
                 <span
                   aria-hidden="true"
-                  className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors duration-200 ${
-                    isOpen
-                      ? "border-[#0A1F4D] bg-[#0A1F4D] text-white"
-                      : "border-[#E8ECF3] bg-[#F7F9FC] text-[#0A1F4D]"
-                  }`}
+                  className="relative flex h-7 w-7 shrink-0 items-center justify-center text-[#0A1F4D]"
                 >
                   <span className="h-0.5 w-3.5 rounded-full bg-current" />
                   <span
@@ -84,7 +76,7 @@ export function FaqAccordion({ items }: { items: FaqItem[] }) {
                   transition={{ duration: 0.26, ease }}
                   className="overflow-hidden"
                 >
-                  <div className="px-5 pb-5 text-sm leading-relaxed text-[#4B5563] sm:px-6 sm:text-base">
+                  <div className="pb-5 pr-10 text-sm leading-relaxed text-[#4B5563] sm:pb-6 sm:text-base">
                     {item.answer}
                   </div>
                 </motion.div>

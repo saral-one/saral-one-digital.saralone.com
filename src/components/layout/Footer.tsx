@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { LinkButton } from "@/components/ui/Button";
 
 export function Footer() {
   return (
@@ -18,6 +19,17 @@ export function Footer() {
             <p className="mt-4 text-xs text-slate-400">
               Product Domain: digital.saralone.com
             </p>
+            <div className="mt-5">
+              <LinkButton
+                href={siteConfig.demoPath}
+                variant="secondary"
+                size="sm"
+                className="border-white bg-white text-[#0A1F4D] hover:bg-[#F7F9FC]"
+              >
+                <span>Book a Trial</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </LinkButton>
+            </div>
           </div>
 
           <div className="md:col-span-3 md:col-start-7">

@@ -5,7 +5,6 @@ import { buildPageMetadata } from "@/lib/metadata";
 import {
   getSeoSetting,
   getSiteSection,
-  listFeatures,
   listVideos,
 } from "@/lib/db";
 import {
@@ -13,14 +12,15 @@ import {
   FaqPageJsonLd,
 } from "@/components/seo/JsonLd";
 import { HeroSection } from "@/components/sections/HeroSection";
-import { FeatureCatalogueSection } from "@/components/sections/FeatureCatalogueSection";
-import { PowerfulFeaturesSection } from "@/components/sections/PowerfulFeaturesSection";
+import { DashboardShowcaseSection } from "@/components/sections/DashboardShowcaseSection";
 import { VideoShowcaseSection } from "@/components/sections/VideoShowcaseSection";
+import { DigitalChannelsSection } from "@/components/sections/DigitalChannelsSection";
+import { PowerfulFeaturesSection } from "@/components/sections/PowerfulFeaturesSection";
 import { HowItWorksSection } from "@/components/sections/HowItWorksSection";
-import { BenefitsSection } from "@/components/sections/BenefitsSection";
-import { DemoCtaSection } from "@/components/sections/DemoCtaSection";
+import { ShortsShowcaseSection } from "@/components/sections/ShortsShowcaseSection";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { BrandCredibility } from "@/components/sections/brand-credibility";
+import { ClosingCtaSection } from "@/components/sections/ClosingCtaSection";
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
@@ -49,33 +49,39 @@ async function HomeContent() {
   await connection();
   const [
     heroSection,
-    catalogueSection,
     powerfulSection,
     videoSection,
-    publishedFeatures,
     publishedVideos,
   ] = await Promise.all([
     getSiteSection("hero"),
-    getSiteSection("feature_catalogue"),
     getSiteSection("powerful_features"),
     getSiteSection("video_showcase"),
-    listFeatures({ publishedOnly: true }),
     listVideos({ publishedOnly: true }),
   ]);
 
   return (
     <>
       <HeroSection section={heroSection} />
-      <FeatureCatalogueSection
-        features={publishedFeatures}
-        section={catalogueSection}
-      />
-      <PowerfulFeaturesSection section={powerfulSection} />
+      <DashboardShowcaseSection />
       <VideoShowcaseSection videos={publishedVideos} section={videoSection} />
+      <DigitalChannelsSection />
       <HowItWorksSection />
-      <BenefitsSection />
-      <DemoCtaSection />
+      <PowerfulFeaturesSection section={powerfulSection} />
+      <ShortsShowcaseSection
+        videos={publishedVideos.filter(
+          (video) =>
+            video.category.toLowerCase().includes("short") ||
+            video.video_url.toLowerCase().includes("/shorts/")
+        ).length > 0
+          ? publishedVideos.filter(
+              (video) =>
+                video.category.toLowerCase().includes("short") ||
+                video.video_url.toLowerCase().includes("/shorts/")
+            )
+          : publishedVideos.slice(4, 10)}
+      />
       <FaqSection />
+      <ClosingCtaSection />
       <BrandCredibility />
     </>
   );

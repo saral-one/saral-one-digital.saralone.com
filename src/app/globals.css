@@ -115,8 +115,149 @@ h4,
   animation: dashFlow 2.6s linear infinite;
 }
 
+/* Saral One hero channel flow: hub pulse, links draw, lights travel, then return. */
+.hero-ecosystem__channel-icon {
+  position: absolute;
+  z-index: 1;
+  object-fit: fill;
+  transform-origin: 50% 75%;
+  animation: heroIconWave 8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.hero-ecosystem__bubble {
+  position: absolute;
+  z-index: 2;
+  top: 27.5%;
+  left: 50%;
+  padding: 6px 11px;
+  border: 1px solid rgba(10, 31, 77, 0.1);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #0a1f4d;
+  font-size: clamp(7px, 1.15vw, 10px);
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 5px 16px rgba(10, 31, 77, 0.12);
+  opacity: 0;
+  transform: translate(-50%, 5px) scale(0.92);
+  animation: heroBubbleCycle 8s ease-in-out infinite;
+}
+
+.hero-ecosystem__bubble::after {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 1px solid rgba(10, 31, 77, 0.1);
+  border-bottom: 1px solid rgba(10, 31, 77, 0.1);
+  background: white;
+  content: "";
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.hero-ecosystem__connection {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: heroConnectionCycle 8s ease-in-out infinite;
+}
+
+.hero-ecosystem__bead {
+  opacity: 0;
+  filter: drop-shadow(0 0 3px rgba(10, 31, 77, 0.35));
+  animation: heroBeadCycle 8s ease-in-out infinite;
+}
+
+.hero-ecosystem__hub-wave {
+  stroke: #6c8ff2;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heroWaveCycle 8s ease-out infinite;
+}
+
+.hero-ecosystem__hub-wave {
+  fill: rgba(108, 143, 242, 0.16);
+}
+
+@keyframes heroConnectionCycle {
+  0%, 10% { stroke-dashoffset: 1; opacity: 0.3; }
+  30%, 61% { stroke-dashoffset: 0; opacity: 1; }
+  76%, 100% { stroke-dashoffset: -1; opacity: 0.3; }
+}
+
+@keyframes heroBubbleCycle {
+  0%, 24%, 67%, 100% { opacity: 0; transform: translate(-50%, 5px) scale(0.92); }
+  31%, 58% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+@keyframes heroBeadCycle {
+  0%, 29%, 66%, 100% { opacity: 0; }
+  34%, 61% { opacity: 1; }
+}
+
+@keyframes heroWaveCycle {
+  0%, 4% { opacity: 0.75; transform: scale(0.55); }
+  14%, 100% { opacity: 0; transform: scale(1.8); }
+}
+
+@keyframes heroIconWave {
+  0%, 36%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-7px) scale(1.04); }
+  44% { transform: translateY(-13px) scale(1.08); }
+  49% { transform: translateY(0) scale(1); }
+}
+
 .animate-orb-drift {
   animation: orbDrift 11s ease-in-out infinite;
+}
+
+.timeline-step-glow {
+  animation: timelineStepGlow 3.6s ease-in-out infinite;
+}
+
+.dashboard-showcase-perspective {
+  perspective: 1500px;
+}
+
+.dashboard-showcase-panel {
+  isolation: isolate;
+  transform: rotateX(3deg) rotateY(-0.7deg);
+  transform-style: preserve-3d;
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dashboard-showcase-panel:hover {
+  transform: rotateX(0deg) rotateY(0deg) translateY(-3px);
+}
+
+.dashboard-showcase-depth {
+  position: absolute;
+  z-index: -1;
+  inset: 14px -10px -20px;
+  border: 1px solid rgba(173, 190, 219, 0.75);
+  border-radius: 28px;
+  background: linear-gradient(150deg, #e8eef8 0%, #d9e2f1 55%, #cbd7e9 100%);
+  box-shadow: 0 34px 55px -25px rgba(10, 31, 77, 0.34);
+  transform: translateZ(-28px);
+}
+
+.dashboard-showcase-screen {
+  position: relative;
+  z-index: 1;
+  transform: translateZ(22px);
+}
+
+@keyframes timelineStepGlow {
+  0%, 100% {
+    box-shadow: 0 3px 12px rgba(10, 31, 77, 0.1), 0 0 0 0 rgba(108, 143, 242, 0);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 4px 16px rgba(10, 31, 77, 0.12), 0 0 0 5px rgba(108, 143, 242, 0.11);
+    transform: scale(1.035);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

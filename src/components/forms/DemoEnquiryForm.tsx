@@ -86,14 +86,14 @@ export function DemoEnquiryForm() {
         setIntegrationPending(Boolean(payload.integrationPending));
         setFormError(
           payload.error ||
-            "We could not submit your demo request right now. Please try again."
+            "We could not submit your trial request right now. Please try again."
           );
         return;
       }
 
       setSuccessMessage(
         payload.message ||
-          "Thank you. Your Saral Digital demo request has been submitted."
+          "Thank you. Your Saral Digital trial request has been submitted."
       );
       setName("");
       setContact("");
@@ -121,7 +121,7 @@ export function DemoEnquiryForm() {
             aria-hidden="true"
           />
           <div>
-            <h2 className="font-heading text-base font-bold">Demo Request Confirmed</h2>
+            <h2 className="font-heading text-base font-bold">Trial Request Confirmed</h2>
             <p className="mt-1 text-sm text-emerald-900">{successMessage}</p>
             <Button
               type="button"
@@ -356,7 +356,7 @@ export function DemoEnquiryForm() {
         loading={isSubmitting}
         className="w-full"
       >
-        {isSubmitting ? "Submitting Request..." : "Book a Free Demo"}
+        {isSubmitting ? "Submitting Request..." : "Book a Trial"}
       </Button>
     </form>
   );

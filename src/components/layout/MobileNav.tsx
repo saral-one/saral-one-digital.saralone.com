@@ -102,7 +102,7 @@ export function MobileNav() {
                 size="md"
                 className="w-full"
               >
-                Book a Free Demo
+                Book a Trial
               </LinkButton>
             </div>
           </div>

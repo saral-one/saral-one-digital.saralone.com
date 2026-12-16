@@ -6,7 +6,7 @@
 - Product Website: https://digital.saralone.com
 - Parent Brand (Saral One): https://saralone.com
 - Product Login: https://login.saralone.com
-- Book a Demo / Contact: https://digital.saralone.com/contact
+- Book a Trial / Contact: https://digital.saralone.com/contact
 - Features: https://digital.saralone.com/features
 - How It Works: https://digital.saralone.com/how-it-works
 - FAQ: https://digital.saralone.com/faq

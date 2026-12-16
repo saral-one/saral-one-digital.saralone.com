@@ -6,14 +6,14 @@ import { DemoEnquiryForm } from "@/components/forms/DemoEnquiryForm";
 import { siteConfig } from "@/config/site";
 
 export const metadata = buildPageMetadata({
-  title: "Book a Free Demo | Contact Saral Digital",
+  title: "Book a Trial | Contact Saral Digital",
   description:
-    "Request a free demo of Saral Digital by Saral One. Share your business details and number of locations to see how our dashboard fits your workflow.",
+    "Request a trial of Saral Digital by Saral One. Share your business details and number of locations to see how our dashboard fits your workflow.",
   path: "/contact",
   keywords: [
-    "Book Saral Digital demo",
+    "Book Saral Digital trial",
     "Saral One contact",
-    "digital presence software demo",
+    "digital presence software trial",
   ],
 });
 
@@ -23,17 +23,17 @@ export default function ContactPage() {
       <BreadcrumbJsonLd
         items={[
           { name: "Home", path: "/" },
-          { name: "Book a Demo", path: "/contact" },
+          { name: "Book a Trial", path: "/contact" },
         ]}
       />
       <section className="py-12 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Breadcrumbs items={[{ label: "Book a Demo" }]} />
+          <Breadcrumbs items={[{ label: "Book a Trial" }]} />
 
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="min-w-0 lg:col-span-5">
               <p className="text-xs font-semibold uppercase tracking-widest text-[#7D8796]">
-                Book a Free Demo
+                Book a Trial
               </p>
               <h1 className="font-heading mt-2 text-[clamp(1.75rem,4vw,2.5rem)] font-bold tracking-tight text-[#0A1F4D]">
                 See how Saral Digital can fit your business

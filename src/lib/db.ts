@@ -294,7 +294,7 @@ const INITIAL_SECTIONS: Omit<SiteSectionRecord, "updated_at">[] = [
     heading_highlight: "One intelligent dashboard.",
     description:
       "Manage your business profiles, social channels, website, customer interactions and local visibility from one powerful platform.",
-    primary_cta_label: "Book a Free Demo",
+    primary_cta_label: "Book a Trial",
     primary_cta_href: "/contact",
     secondary_cta_label: "Explore Features",
     secondary_cta_href: "/features",

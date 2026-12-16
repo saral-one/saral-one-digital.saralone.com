@@ -1,19 +1,34 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/metadata";
 import { getFeatureBySlug, listFeatures } from "@/lib/db";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { FeatureIllustration } from "@/components/illustrations/FeatureIllustrations";
+import { FeatureOverviewSection } from "@/components/sections/FeatureOverviewSection";
 import { DemoCtaSection } from "@/components/sections/DemoCtaSection";
 import { LinkButton } from "@/components/ui/Button";
 
 interface FeatureDetailPageProps {
   params: Promise<{ slug: string }>;
 }
+
+const redirectHeroAssets: Record<string, string> = {
+  "google-business-profile": "/images/redirect-assets/gmb.webp",
+  "facebook-management": "/images/redirect-assets/facebook-automation.webp",
+  "instagram-management": "/images/redirect-assets/instagram-automation.webp",
+  "whatsapp-api-crm": "/images/redirect-assets/whatsapp-crm.webp",
+  "ai-calling": "/images/redirect-assets/ai-calling.webp",
+  "ai-automation": "/images/redirect-assets/ai-calling.webp",
+  "aeo-geo-visibility": "/images/redirect-assets/aeo-geo.webp",
+  "local-seo": "/images/redirect-assets/aeo-geo.webp",
+  "wordpress-publishing": "/images/redirect-assets/wordpress.webp",
+  "website-management": "/images/redirect-assets/wordpress.webp",
+};
 
 export async function generateMetadata({
   params,
@@ -91,24 +106,9 @@ async function FeatureDetailContent({
                 {feature.description}
               </p>
 
-              <ul className="mt-8 space-y-3">
-                {feature.highlights.map((highlight) => (
-                  <li
-                    key={highlight}
-                    className="flex items-start gap-3 text-sm text-[#111827] sm:text-base"
-                  >
-                    <CheckCircle2
-                      className="mt-0.5 h-5 w-5 shrink-0 text-[#0A1F4D]"
-                      aria-hidden="true"
-                    />
-                    <span>{highlight}</span>
-                  </li>
-                ))}
-              </ul>
-
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <LinkButton href="/contact" variant="primary" size="lg">
-                  <span>Book a Free Demo</span>
+                  <span>Book a Trial</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </LinkButton>
                 <LinkButton href="/features" variant="secondary" size="lg">
@@ -119,6 +119,17 @@ async function FeatureDetailContent({
             </div>
 
             <div className="lg:col-span-5">
+            {redirectHeroAssets[feature.slug] ? (
+              <Image
+                src={redirectHeroAssets[feature.slug]}
+                alt={`${feature.title} product illustration`}
+                width={1024}
+                height={1024}
+                priority
+                className="mx-auto h-auto w-full max-w-[540px] object-contain"
+                sizes="(max-width: 1024px) 100vw, 42vw"
+              />
+            ) : (
               <div className="rounded-[24px] border border-[#E8ECF3] bg-white p-10 shadow-[0_8px_30px_rgba(15,23,42,0.05)]">
                 <FeatureIllustration
                   illustrationKey={feature.illustration_key}
@@ -126,10 +137,13 @@ async function FeatureDetailContent({
                   title={feature.title}
                 />
               </div>
+            )}
             </div>
           </div>
         </div>
       </section>
+
+      <FeatureOverviewSection feature={feature} />
 
       {otherFeatures.length > 0 && (
         <section className="py-14 sm:py-16">

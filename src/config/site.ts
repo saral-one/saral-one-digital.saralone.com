@@ -22,7 +22,7 @@ export const siteConfig = {
       { label: "Video Showcase", href: "/videos" },
       { label: "How It Works", href: "/how-it-works" },
       { label: "FAQ", href: "/faq" },
-      { label: "Book a Demo", href: "/contact" },
+      { label: "Book a Trial", href: "/contact" },
     ],
     platform: [
       { label: "Login to Saral Digital", href: "https://login.saralone.com", external: true },
