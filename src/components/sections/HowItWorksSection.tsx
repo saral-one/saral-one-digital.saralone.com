@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { siteConfig } from "@/config/site";
 import { howItWorksSteps } from "@/config/content";
 
 const stepVisuals: Record<string, { src: string; alt: string }> = {
@@ -42,12 +42,14 @@ export function HowItWorksSection() {
               Four steps to organise your digital presence
             </h2>
           </div>
-          <Link
-            href="/contact"
+          <a
+            href={siteConfig.demoBookingUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#0A1F4D] hover:text-[#102C68]"
           >
             Book a Demo <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          </a>
         </div>
 
         <ol className="relative mt-9 grid gap-6 before:absolute before:bottom-8 before:left-[1.45rem] before:top-7 before:w-px before:bg-gradient-to-b before:from-[#DCE5F4] before:via-[#AFC1E2] before:to-[#DCE5F4] sm:gap-7 lg:mt-12 lg:grid-cols-4 lg:gap-5 lg:before:bottom-auto lg:before:left-[12.5%] lg:before:right-[12.5%] lg:before:top-6 lg:before:h-px lg:before:w-auto lg:before:bg-gradient-to-r">

@@ -21,7 +21,8 @@ export function Footer() {
             </p>
             <div className="mt-5">
               <LinkButton
-                href={siteConfig.demoPath}
+                href={siteConfig.demoBookingUrl}
+                external
                 variant="secondary"
                 size="sm"
                 className="border-white bg-white text-[#0A1F4D] hover:bg-[#F7F9FC]"

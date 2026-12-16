@@ -54,9 +54,9 @@ export function ClosingCtaSection() {
         </div>
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-          <Link href={siteConfig.demoPath} className="inline-flex items-center gap-2 rounded-xl bg-[#0A1F4D] px-7 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(10,31,77,0.2)] transition hover:-translate-y-0.5 hover:bg-[#102C68]">
+          <a href={siteConfig.demoBookingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-[#0A1F4D] px-7 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(10,31,77,0.2)] transition hover:-translate-y-0.5 hover:bg-[#102C68]">
             Book a Demo <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          </a>
           <Link href="/features" className="inline-flex items-center gap-2 rounded-xl border border-[#D8E0EC] bg-white/80 px-7 py-3.5 text-sm font-bold text-[#0A1F4D] transition hover:bg-white">
             Explore Features <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>

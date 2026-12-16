@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { Play, MonitorPlay } from "lucide-react";
 import { walkthroughContent } from "@/config/content";
+import { siteConfig } from "@/config/site";
 
 export function WalkthroughSection() {
   return (
@@ -34,12 +34,14 @@ export function WalkthroughSection() {
             <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-300">
               {walkthroughContent.placeholderSubtitle}
             </p>
-            <Link
-              href="/contact"
+            <a
+              href={siteConfig.demoBookingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="mt-6 inline-flex items-center justify-center rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100"
             >
               Book a Trial
-            </Link>
+            </a>
           </div>
         </div>
       </div>

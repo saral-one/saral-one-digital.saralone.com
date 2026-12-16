@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { demoCtaContent } from "@/config/content";
 import { LinkButton } from "@/components/ui/Button";
 import { BlurReveal } from "@/components/ui/blur-reveal";
+import { siteConfig } from "@/config/site";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -64,7 +65,8 @@ export function DemoCtaSection() {
             className="w-full sm:w-auto"
           >
             <LinkButton
-              href={demoCtaContent.primaryCta.href}
+              href={siteConfig.demoBookingUrl}
+              external
               variant="secondary"
               size="lg"
               className="w-full border-white bg-white text-[#0A1F4D] shadow-[0_12px_30px_rgba(0,0,0,0.18)] hover:bg-[#F7F9FC] sm:w-auto"

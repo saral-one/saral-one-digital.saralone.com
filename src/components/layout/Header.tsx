@@ -46,7 +46,7 @@ export function Header() {
           <LinkButton href={siteConfig.loginUrl} external variant="secondary" size="sm">
             Login
           </LinkButton>
-          <LinkButton href={siteConfig.demoPath} variant="primary" size="sm">
+          <LinkButton href={siteConfig.demoBookingUrl} external variant="primary" size="sm">
             Book a Trial
           </LinkButton>
         </div>

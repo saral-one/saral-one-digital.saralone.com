@@ -7,6 +7,8 @@ export const siteConfig = {
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://digital.saralone.com",
   parentUrl: process.env.NEXT_PUBLIC_PARENT_URL || "https://saralone.com",
   loginUrl: process.env.NEXT_PUBLIC_LOGIN_URL || "https://login.saralone.com",
+  demoBookingUrl:
+    "https://crm.saralone.com/book/saralone/rahul-rajpoot/saral-digital-gmb-and-meta-automation-demo",
   demoPath: "/contact",
   parentContactUrl: "https://saralone.com/contact",
   navLinks: [

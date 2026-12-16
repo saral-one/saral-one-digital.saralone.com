@@ -12,6 +12,7 @@ import { FeatureIllustration } from "@/components/illustrations/FeatureIllustrat
 import { FeatureOverviewSection } from "@/components/sections/FeatureOverviewSection";
 import { DemoCtaSection } from "@/components/sections/DemoCtaSection";
 import { LinkButton } from "@/components/ui/Button";
+import { siteConfig } from "@/config/site";
 
 interface FeatureDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -107,7 +108,7 @@ async function FeatureDetailContent({
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
-                <LinkButton href="/contact" variant="primary" size="lg">
+                <LinkButton href={siteConfig.demoBookingUrl} external variant="primary" size="lg">
                   <span>Book a Trial</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </LinkButton>

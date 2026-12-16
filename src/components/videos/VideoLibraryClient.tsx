@@ -6,6 +6,7 @@ import type { VideoRecord } from "@/lib/db";
 import { VideoCard } from "@/components/videos/VideoCard";
 import { VideoPlayerModal } from "@/components/videos/VideoPlayerModal";
 import { LinkButton } from "@/components/ui/Button";
+import { siteConfig } from "@/config/site";
 
 export function VideoLibraryClient({ videos }: { videos: VideoRecord[] }) {
   const [query, setQuery] = useState("");
@@ -51,7 +52,7 @@ export function VideoLibraryClient({ videos }: { videos: VideoRecord[] }) {
           automatically appear in this library.
         </p>
         <div className="mt-6">
-          <LinkButton href="/contact" variant="primary" size="md">
+          <LinkButton href={siteConfig.demoBookingUrl} external variant="primary" size="md">
             Book a Trial
           </LinkButton>
         </div>

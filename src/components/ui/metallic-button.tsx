@@ -6,6 +6,7 @@ import Link from "next/link";
 export interface MetallicButtonProps {
   children: React.ReactNode;
   href?: string;
+  external?: boolean;
   onClick?: () => void;
   className?: string;
   baseColor?: string;
@@ -105,6 +106,7 @@ function compileShader(
 export function MetallicButton({
   children,
   href,
+  external = false,
   onClick,
   className = "",
   baseColor = "#0A1F4D",
@@ -313,6 +315,34 @@ export function MetallicButton({
       </span>
     </>
   );
+
+  if (href && external) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        ref={(el) => {
+          containerRef.current = el;
+        }}
+        aria-label={ariaLabel}
+        onPointerEnter={() => {
+          hoverTargetRef.current = 1;
+        }}
+        onPointerLeave={() => {
+          hoverTargetRef.current = 0;
+        }}
+        onPointerMove={handlePointerMove}
+        onClick={() => {
+          clickImpulseRef.current = 1;
+          onClick?.();
+        }}
+        className={sharedClasses}
+      >
+        {innerContent}
+      </a>
+    );
+  }
 
   if (href) {
     return (

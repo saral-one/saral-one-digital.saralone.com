@@ -13,6 +13,7 @@ import { walkthroughContent } from "@/config/content";
 import { VideoCard } from "@/components/videos/VideoCard";
 import { VideoPlayerModal } from "@/components/videos/VideoPlayerModal";
 import { LinkButton } from "@/components/ui/Button";
+import { siteConfig } from "@/config/site";
 
 interface VideoShowcaseSectionProps {
   videos: VideoRecord[];
@@ -107,7 +108,7 @@ export function VideoShowcaseSection({
                 </div>
 
                 <div className="mt-5 flex flex-wrap items-center gap-3">
-                  <LinkButton href="/contact" variant="primary" size="md">
+                  <LinkButton href={siteConfig.demoBookingUrl} external variant="primary" size="md">
                     <span>Book a Trial</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </LinkButton>
@@ -221,7 +222,7 @@ export function VideoShowcaseSection({
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <LinkButton href="/contact" variant="primary" size="md">
+              <LinkButton href={siteConfig.demoBookingUrl} external variant="primary" size="md">
                 <span>Book a Trial</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </LinkButton>

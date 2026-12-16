@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { faqItems } from "@/config/content";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
 import { LinkButton } from "@/components/ui/Button";
+import { siteConfig } from "@/config/site";
 
 export function FaqSection() {
   const prefersReducedMotion = useReducedMotion();
@@ -39,7 +40,7 @@ export function FaqSection() {
                 workflows, websites, and optional add-ons.
               </p>
               <div className="mt-5">
-                <LinkButton href="/contact" variant="primary" size="md">
+                <LinkButton href={siteConfig.demoBookingUrl} external variant="primary" size="md">
                   <span>Book a Trial</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </LinkButton>

@@ -4,6 +4,7 @@ import { LinkButton } from "@/components/ui/Button";
 import { BlurReveal } from "@/components/ui/blur-reveal";
 import { HeroConnectedCompact } from "@/components/sections/HeroConnectedCompact";
 import type { SiteSectionRecord } from "@/lib/db";
+import { siteConfig } from "@/config/site";
 
 interface HeroSectionProps {
   section?: SiteSectionRecord | null;
@@ -22,7 +23,7 @@ export function HeroSection({ section }: HeroSectionProps) {
     section?.description ||
     "Manage your business profiles, social channels, website, customer interactions and local visibility from one powerful platform.";
   const primaryLabel = normalizeTrialLabel(section?.primary_cta_label);
-  const primaryHref = section?.primary_cta_href || "/contact";
+  const primaryHref = siteConfig.demoBookingUrl;
   const fullHeadline = [heading, headingHighlight].filter(Boolean).join(" ").trim();
 
   return (
@@ -51,6 +52,7 @@ export function HeroSection({ section }: HeroSectionProps) {
           <div className="mt-7 hidden flex-wrap items-center gap-3 lg:flex">
             <MetallicButton
               href={primaryHref}
+              external
               baseColor="#0A1F4D"
               hoverColor="#102C68"
               sheenColor="#FFFFFF"
@@ -74,6 +76,7 @@ export function HeroSection({ section }: HeroSectionProps) {
           <div className="mt-4 flex flex-col items-center justify-center gap-3 lg:hidden sm:flex-row">
             <MetallicButton
               href={primaryHref}
+              external
               baseColor="#0A1F4D"
               hoverColor="#102C68"
               sheenColor="#FFFFFF"

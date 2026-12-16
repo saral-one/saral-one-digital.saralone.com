@@ -97,7 +97,8 @@ export function MobileNav() {
                 Login
               </LinkButton>
               <LinkButton
-                href={siteConfig.demoPath}
+                href={siteConfig.demoBookingUrl}
+                external
                 variant="primary"
                 size="md"
                 className="w-full"
