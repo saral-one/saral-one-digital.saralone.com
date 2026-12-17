@@ -127,11 +127,11 @@ async function FeatureDetailContent({
                 width={1024}
                 height={1024}
                 priority
-                className="mx-auto h-auto w-full max-w-[540px] object-contain"
+                className="mx-auto h-auto w-full max-w-135 object-contain"
                 sizes="(max-width: 1024px) 100vw, 42vw"
               />
             ) : (
-              <div className="rounded-[24px] border border-[#E8ECF3] bg-white p-10 shadow-[0_8px_30px_rgba(15,23,42,0.05)]">
+              <div className="rounded-3xl border border-[#E8ECF3] bg-white p-10 shadow-[0_8px_30px_rgba(15,23,42,0.05)]">
                 <FeatureIllustration
                   illustrationKey={feature.illustration_key}
                   accentTheme={feature.accent_theme}
