@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Space_Grotesk, Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
@@ -53,6 +54,16 @@ export default function RootLayout({
       className={`${spaceGrotesk.variable} ${inter.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-[#FFFFFF] text-[#4B5563]">
+        <Script id="google-tag-init" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){window.dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'AW-18474451825');`}
+        </Script>
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=AW-18474451825"
+          strategy="afterInteractive"
+        />
         <OrganizationJsonLd />
         <WebSiteJsonLd />
         <a
