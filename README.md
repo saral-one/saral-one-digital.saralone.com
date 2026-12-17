@@ -19,6 +19,45 @@ Standalone SaaS product website and Admin CMS for **Saral Digital** by **Saral O
 - **Media Storage:** Set `UPLOAD_DIR` to a persistent directory outside `.next/` (e.g., `/home/uXXXXXXXXX/domains/digital.saralone.com/storage/uploads`). Uploaded images are served via `/api/media/[filename]` with MIME/size validation and safe deletion.
 - **Hostinger Runtime Requirement:** Deploy using **Hostinger Node.js Web Hosting or VPS** (persistent Node.js server). Do **not** use `output: "export"` static export, as `/admin`, `/api/admin/*`, `/api/demo`, and `/api/media/*` require server-side execution.
 
+## CRM Lead Sync
+
+The existing `/api/demo` route continues to send its unchanged payload to the configured Google Sheets Apps Script webhook. After Sheets accepts the enquiry, the server persists a CRM outbox record in MySQL and attempts `POST {CRM_API_BASE_URL}/public/v1/leads` with exactly `name`, `phone`, `email`, and `external_id`. The CRM API key is used only by server-side code. A client-generated idempotency key and persistent server claim prevent duplicate submissions from reaching Sheets twice; the CRM `external_id` is derived from that key and reused for retries. The current form has one contact field: email addresses populate `email` and leave `phone` empty; phone numbers populate `phone` and leave `email` empty. Failed CRM requests are retained and retried with exponential backoff; HTTP 429 responses honor `Retry-After` when supplied. HTTP 409 is stored as a terminal duplicate because the CRM reports that the phone already exists.
+
+Configure these server-only variables in Hostinger (never prefix them with `NEXT_PUBLIC_`):
+
+```env
+CRM_API_BASE_URL=
+CRM_API_KEY=
+CRM_RETRY_SECRET=
+```
+
+Set `CRM_RETRY_SECRET` to a randomly generated secret with at least 32 bytes of entropy. The CRM outbox and submission-idempotency tables are created automatically by the app's existing database initialization; to apply them explicitly before deployment, run:
+
+```bash
+mysql -h "$DB_HOST" -P "${DB_PORT:-3306}" -u "$DB_USER" -p"$DB_PASSWORD" "$DB_NAME" < mysql/migrations/002_crm_lead_sync.sql
+```
+
+Configure a Hostinger Cron Job to run every five minutes with this command, replacing the placeholder with the configured retry secret:
+
+```bash
+curl --fail --silent --show-error --request POST \
+  --header "Authorization: Bearer <CRM_RETRY_SECRET>" \
+  https://digital.saralone.com/api/cron/crm-leads
+```
+
+The endpoint processes up to ten due records per call; expired processing leases are reclaimed automatically. No separate worker or in-memory queue is used.
+
+After setting environment variables and applying the migration, redeploy or restart the Node.js application. Verify by submitting the existing form once, confirming the same enquiry arrives in Google Sheets and the CRM, and checking the outbox:
+
+```sql
+SELECT external_id, status, attempts, crm_lead_id, last_error, next_attempt_at
+FROM crm_lead_outbox
+ORDER BY created_at DESC
+LIMIT 10;
+```
+
+To test retries, temporarily configure an invalid CRM key or trigger a CRM 429 response, confirm the record becomes `failed` with a scheduled retry, then restore valid CRM settings and run the secured cron request after `next_attempt_at`.
+
 ## Local Development & Verification
 ```bash
 npm install

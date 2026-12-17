@@ -1,7 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import mysql, { type Pool, type RowDataPacket } from "mysql2/promise";
+import mysql, {
+  type Pool,
+  type ResultSetHeader,
+  type RowDataPacket,
+} from "mysql2/promise";
 import { DatabaseSync } from "node:sqlite";
 import type { VideoPlatform } from "@/lib/video-url";
 
@@ -78,6 +82,22 @@ export interface DemoEnquiryRecord {
   locations: string;
   created_at: string;
 }
+
+export interface CrmLeadOutboxRecord {
+  externalId: string;
+  name: string;
+  phone: string;
+  email: string;
+  notes: string;
+  status: "pending" | "processing" | "failed" | "synced" | "duplicate";
+  crmLeadId: string | null;
+  attempts: number;
+  lastError: string | null;
+  nextAttemptAt: number;
+  lockedUntil: number | null;
+}
+
+export type DemoSubmissionClaim = "claimed" | "succeeded" | "processing";
 
 /* ---------------- SEED DATA ---------------- */
 
@@ -490,6 +510,36 @@ async function ensureMysqlTablesAndSeed(pool: Pool) {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
 
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS crm_lead_outbox (
+      external_id VARCHAR(64) PRIMARY KEY,
+      name VARCHAR(100) NOT NULL,
+      phone VARCHAR(120) NOT NULL,
+      email VARCHAR(255) NOT NULL,
+      notes TEXT NOT NULL,
+      status VARCHAR(16) NOT NULL DEFAULT 'pending',
+      crm_lead_id VARCHAR(128) NULL,
+      attempts INT NOT NULL DEFAULT 0,
+      last_error VARCHAR(255) NULL,
+      next_attempt_at BIGINT NOT NULL,
+      locked_until BIGINT NULL,
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      INDEX idx_crm_lead_outbox_due (status, next_attempt_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS demo_submission_keys (
+      submission_id VARCHAR(64) PRIMARY KEY,
+      status VARCHAR(16) NOT NULL DEFAULT 'processing',
+      locked_until BIGINT NULL,
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      INDEX idx_demo_submission_keys_status (status, locked_until)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+
   const [featCountRows] = await pool.query<RowDataPacket[]>(
     "SELECT COUNT(*) as count FROM features"
   );
@@ -636,6 +686,34 @@ function getSqliteDb(): DatabaseSync {
       locations TEXT NOT NULL,
       created_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS crm_lead_outbox (
+      external_id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      email TEXT NOT NULL,
+      notes TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'processing', 'failed', 'synced', 'duplicate')),
+      crm_lead_id TEXT,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      last_error TEXT,
+      next_attempt_at INTEGER NOT NULL,
+      locked_until INTEGER,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_crm_lead_outbox_due
+      ON crm_lead_outbox (status, next_attempt_at);
+    CREATE TABLE IF NOT EXISTS demo_submission_keys (
+      submission_id TEXT PRIMARY KEY,
+      status TEXT NOT NULL DEFAULT 'processing'
+        CHECK (status IN ('processing', 'succeeded', 'failed')),
+      locked_until INTEGER,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_demo_submission_keys_status
+      ON demo_submission_keys (status, locked_until);
   `);
 
   const now = new Date().toISOString();
@@ -1340,4 +1418,295 @@ export async function saveDemoEnquiry(
     .run(id, input.name, input.contact, input.business_name, input.business_type, input.locations, now);
 
   return { id, ...input, created_at: now };
+}
+
+function mapCrmLeadOutboxRow(
+  row: Record<string, unknown>
+): CrmLeadOutboxRecord {
+  return {
+    externalId: String(row.external_id),
+    name: String(row.name),
+    phone: String(row.phone),
+    email: String(row.email),
+    notes: String(row.notes),
+    status: String(row.status) as CrmLeadOutboxRecord["status"],
+    crmLeadId: row.crm_lead_id == null ? null : String(row.crm_lead_id),
+    attempts: Number(row.attempts),
+    lastError: row.last_error == null ? null : String(row.last_error),
+    nextAttemptAt: Number(row.next_attempt_at),
+    lockedUntil: row.locked_until == null ? null : Number(row.locked_until),
+  };
+}
+
+export async function enqueueCrmLead(
+  input: Pick<
+    CrmLeadOutboxRecord,
+    "externalId" | "name" | "phone" | "email" | "notes"
+  >,
+  now: number
+): Promise<void> {
+  if (hasMysqlConfig()) {
+    const pool = await getMysqlPool();
+    await pool.query(
+      `INSERT IGNORE INTO crm_lead_outbox
+        (external_id, name, phone, email, notes, status, next_attempt_at)
+       VALUES (?, ?, ?, ?, ?, 'pending', ?)`,
+      [input.externalId, input.name, input.phone, input.email, input.notes, now]
+    );
+    return;
+  }
+
+  const timestamp = new Date(now).toISOString();
+  getSqliteDb()
+    .prepare(
+      `INSERT OR IGNORE INTO crm_lead_outbox
+        (external_id, name, phone, email, notes, status, next_attempt_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)`
+    )
+    .run(
+      input.externalId,
+      input.name,
+      input.phone,
+      input.email,
+      input.notes,
+      now,
+      timestamp,
+      timestamp
+    );
+}
+
+export async function getCrmLeadOutboxEntry(
+  externalId: string
+): Promise<CrmLeadOutboxRecord | null> {
+  if (hasMysqlConfig()) {
+    const pool = await getMysqlPool();
+    const [rows] = await pool.query<RowDataPacket[]>(
+      "SELECT * FROM crm_lead_outbox WHERE external_id = ? LIMIT 1",
+      [externalId]
+    );
+    return rows[0] ? mapCrmLeadOutboxRow(rows[0]) : null;
+  }
+
+  const row = getSqliteDb()
+    .prepare("SELECT * FROM crm_lead_outbox WHERE external_id = ? LIMIT 1")
+    .get(externalId) as Record<string, unknown> | undefined;
+  return row ? mapCrmLeadOutboxRow(row) : null;
+}
+
+export async function listDueCrmLeadOutboxEntries(
+  now: number,
+  limit: number
+): Promise<CrmLeadOutboxRecord[]> {
+  if (hasMysqlConfig()) {
+    const pool = await getMysqlPool();
+    const [rows] = await pool.query<RowDataPacket[]>(
+      `SELECT * FROM crm_lead_outbox
+       WHERE (status IN ('pending', 'failed') AND next_attempt_at <= ?)
+          OR (status = 'processing' AND locked_until IS NOT NULL AND locked_until <= ?)
+       ORDER BY next_attempt_at ASC
+       LIMIT ?`,
+      [now, now, limit]
+    );
+    return rows.map(mapCrmLeadOutboxRow);
+  }
+
+  const rows = getSqliteDb()
+    .prepare(
+      `SELECT * FROM crm_lead_outbox
+       WHERE (status IN ('pending', 'failed') AND next_attempt_at <= ?)
+          OR (status = 'processing' AND locked_until IS NOT NULL AND locked_until <= ?)
+       ORDER BY next_attempt_at ASC
+       LIMIT ?`
+    )
+    .all(now, now, limit) as Record<string, unknown>[];
+  return rows.map(mapCrmLeadOutboxRow);
+}
+
+export async function claimCrmLeadOutboxEntry(
+  externalId: string,
+  now: number,
+  leaseUntil: number
+): Promise<boolean> {
+  const sql = `UPDATE crm_lead_outbox
+    SET status = 'processing', attempts = attempts + 1, locked_until = ?, last_error = NULL
+    WHERE external_id = ?
+      AND ((status IN ('pending', 'failed') AND next_attempt_at <= ?)
+        OR (status = 'processing' AND locked_until IS NOT NULL AND locked_until <= ?))`;
+
+  if (hasMysqlConfig()) {
+    const pool = await getMysqlPool();
+    const [result] = await pool.query<ResultSetHeader>(sql, [
+      leaseUntil,
+      externalId,
+      now,
+      now,
+    ]);
+    return result.affectedRows === 1;
+  }
+
+  const result = getSqliteDb()
+    .prepare(sql)
+    .run(leaseUntil, externalId, now, now);
+  return result.changes === 1;
+}
+
+export async function markCrmLeadOutboxSynced(
+  externalId: string,
+  crmLeadId: string | null
+): Promise<void> {
+  const now = new Date().toISOString();
+  await updateCrmLeadOutbox(
+    `UPDATE crm_lead_outbox SET status = 'synced', crm_lead_id = ?,
+       last_error = NULL, locked_until = NULL WHERE external_id = ?`,
+    [crmLeadId, externalId],
+    `UPDATE crm_lead_outbox SET status = 'synced', crm_lead_id = ?,
+       last_error = NULL, locked_until = NULL, updated_at = ? WHERE external_id = ?`,
+    [crmLeadId, now, externalId]
+  );
+}
+
+export async function markCrmLeadOutboxDuplicate(
+  externalId: string
+): Promise<void> {
+  const error = "CRM reported an existing phone number (HTTP 409)";
+  const now = new Date().toISOString();
+  await updateCrmLeadOutbox(
+    `UPDATE crm_lead_outbox SET status = 'duplicate', last_error = ?,
+       locked_until = NULL WHERE external_id = ?`,
+    [error, externalId],
+    `UPDATE crm_lead_outbox SET status = 'duplicate', last_error = ?,
+       locked_until = NULL, updated_at = ? WHERE external_id = ?`,
+    [error, now, externalId]
+  );
+}
+
+export async function markCrmLeadOutboxFailed(
+  externalId: string,
+  error: string,
+  nextAttemptAt: number
+): Promise<void> {
+  const now = new Date().toISOString();
+  await updateCrmLeadOutbox(
+    `UPDATE crm_lead_outbox SET status = 'failed', last_error = ?,
+       next_attempt_at = ?, locked_until = NULL WHERE external_id = ?`,
+    [error, nextAttemptAt, externalId],
+    `UPDATE crm_lead_outbox SET status = 'failed', last_error = ?,
+       next_attempt_at = ?, locked_until = NULL, updated_at = ? WHERE external_id = ?`,
+    [error, nextAttemptAt, now, externalId]
+  );
+}
+
+async function updateCrmLeadOutbox(
+  mysqlSql: string,
+  mysqlValues: (string | number | null)[],
+  sqliteSql: string,
+  sqliteValues: (string | number | null)[]
+): Promise<void> {
+  if (hasMysqlConfig()) {
+    const pool = await getMysqlPool();
+    await pool.query(mysqlSql, mysqlValues);
+    return;
+  }
+
+  getSqliteDb().prepare(sqliteSql).run(...sqliteValues);
+}
+
+export async function claimDemoSubmission(
+  submissionId: string,
+  now: number,
+  leaseUntil: number
+): Promise<DemoSubmissionClaim> {
+  if (hasMysqlConfig()) {
+    const pool = await getMysqlPool();
+    const [insertResult] = await pool.query<ResultSetHeader>(
+      `INSERT IGNORE INTO demo_submission_keys
+        (submission_id, status, locked_until) VALUES (?, 'processing', ?)`,
+      [submissionId, leaseUntil]
+    );
+    if (insertResult.affectedRows === 1) return "claimed";
+
+    const [updateResult] = await pool.query<ResultSetHeader>(
+      `UPDATE demo_submission_keys
+       SET status = 'processing', locked_until = ?
+       WHERE submission_id = ?
+         AND (status = 'failed'
+           OR (status = 'processing' AND locked_until IS NOT NULL AND locked_until <= ?))`,
+      [leaseUntil, submissionId, now]
+    );
+    if (updateResult.affectedRows === 1) return "claimed";
+
+    const [rows] = await pool.query<RowDataPacket[]>(
+      "SELECT status FROM demo_submission_keys WHERE submission_id = ? LIMIT 1",
+      [submissionId]
+    );
+    return rows[0]?.status === "succeeded" ? "succeeded" : "processing";
+  }
+
+  const db = getSqliteDb();
+  const timestamp = new Date(now).toISOString();
+  const insertResult = db
+    .prepare(
+      `INSERT OR IGNORE INTO demo_submission_keys
+        (submission_id, status, locked_until, created_at, updated_at)
+       VALUES (?, 'processing', ?, ?, ?)`
+    )
+    .run(submissionId, leaseUntil, timestamp, timestamp);
+  if (insertResult.changes === 1) return "claimed";
+
+  const updateResult = db
+    .prepare(
+      `UPDATE demo_submission_keys
+       SET status = 'processing', locked_until = ?, updated_at = ?
+       WHERE submission_id = ?
+         AND (status = 'failed'
+           OR (status = 'processing' AND locked_until IS NOT NULL AND locked_until <= ?))`
+    )
+    .run(leaseUntil, timestamp, submissionId, now);
+  if (updateResult.changes === 1) return "claimed";
+
+  const row = db
+    .prepare("SELECT status FROM demo_submission_keys WHERE submission_id = ?")
+    .get(submissionId) as { status: string } | undefined;
+  return row?.status === "succeeded" ? "succeeded" : "processing";
+}
+
+export async function markDemoSubmissionSucceeded(
+  submissionId: string
+): Promise<void> {
+  await updateDemoSubmission(
+    `UPDATE demo_submission_keys
+     SET status = 'succeeded', locked_until = NULL WHERE submission_id = ?`,
+    [submissionId],
+    `UPDATE demo_submission_keys
+     SET status = 'succeeded', locked_until = NULL, updated_at = ? WHERE submission_id = ?`,
+    [new Date().toISOString(), submissionId]
+  );
+}
+
+export async function markDemoSubmissionFailed(
+  submissionId: string
+): Promise<void> {
+  await updateDemoSubmission(
+    `UPDATE demo_submission_keys
+     SET status = 'failed', locked_until = NULL WHERE submission_id = ?`,
+    [submissionId],
+    `UPDATE demo_submission_keys
+     SET status = 'failed', locked_until = NULL, updated_at = ? WHERE submission_id = ?`,
+    [new Date().toISOString(), submissionId]
+  );
+}
+
+async function updateDemoSubmission(
+  mysqlSql: string,
+  mysqlValues: (string | number)[],
+  sqliteSql: string,
+  sqliteValues: (string | number)[]
+): Promise<void> {
+  if (hasMysqlConfig()) {
+    const pool = await getMysqlPool();
+    await pool.query(mysqlSql, mysqlValues);
+    return;
+  }
+
+  getSqliteDb().prepare(sqliteSql).run(...sqliteValues);
 }

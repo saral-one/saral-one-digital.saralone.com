@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CheckCircle2, AlertCircle, ArrowUpRight } from "lucide-react";
 import {
   businessTypes,
@@ -15,6 +15,8 @@ type FieldErrors = Partial<
 >;
 
 export function DemoEnquiryForm() {
+  const submissionIdRef = useRef<string | null>(null);
+  const submissionInProgressRef = useRef(false);
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const [businessName, setBusinessName] = useState("");
@@ -30,6 +32,7 @@ export function DemoEnquiryForm() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submissionInProgressRef.current) return;
     setFieldErrors({});
     setFormError(null);
     setIntegrationPending(false);
@@ -56,12 +59,18 @@ export function DemoEnquiryForm() {
       return;
     }
 
+    submissionInProgressRef.current = true;
+    const submissionId = submissionIdRef.current ?? crypto.randomUUID();
+    submissionIdRef.current = submissionId;
     setIsSubmitting(true);
 
     try {
       const response = await fetch("/api/demo", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": submissionId,
+        },
         body: JSON.stringify(parsed.data),
       });
 
@@ -100,11 +109,13 @@ export function DemoEnquiryForm() {
       setBusinessName("");
       setBusinessType("");
       setLocations("");
+      submissionIdRef.current = null;
     } catch {
       setFormError(
         "Network error while submitting your request. Please check your connection or use Saral One's contact page."
       );
     } finally {
+      submissionInProgressRef.current = false;
       setIsSubmitting(false);
     }
   }
