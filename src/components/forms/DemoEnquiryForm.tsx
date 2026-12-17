@@ -10,9 +10,32 @@ import {
 import { siteConfig } from "@/config/site";
 import { Button } from "@/components/ui/Button";
 
+declare global {
+  interface Window {
+    dataLayer?: unknown[][];
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
 type FieldErrors = Partial<
   Record<"name" | "contact" | "businessName" | "businessType" | "locations", string>
 >;
+
+function trackLeadConversion() {
+  const event = [
+    "event",
+    "conversion",
+    { send_to: "AW-18474451825/cyuHCKXw88wdEPGGp-lE" },
+  ];
+
+  if (typeof window.gtag === "function") {
+    window.gtag(...event);
+    return;
+  }
+
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push(event);
+}
 
 export function DemoEnquiryForm() {
   const submissionIdRef = useRef<string | null>(null);
@@ -63,6 +86,7 @@ export function DemoEnquiryForm() {
     const submissionId = submissionIdRef.current ?? crypto.randomUUID();
     submissionIdRef.current = submissionId;
     setIsSubmitting(true);
+    trackLeadConversion();
 
     try {
       const response = await fetch("/api/demo", {
