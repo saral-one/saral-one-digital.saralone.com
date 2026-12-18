@@ -18,7 +18,10 @@ declare global {
 }
 
 type FieldErrors = Partial<
-  Record<"name" | "contact" | "businessName" | "businessType" | "locations", string>
+  Record<
+    "name" | "email" | "phone" | "businessName" | "message" | "businessType" | "locations",
+    string
+  >
 >;
 
 function trackLeadConversion() {
@@ -41,8 +44,10 @@ export function DemoEnquiryForm() {
   const submissionIdRef = useRef<string | null>(null);
   const submissionInProgressRef = useRef(false);
   const [name, setName] = useState("");
-  const [contact, setContact] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [businessName, setBusinessName] = useState("");
+  const [message, setMessage] = useState("");
   const [businessType, setBusinessType] = useState<string>("");
   const [locations, setLocations] = useState<string>("");
   const [websiteHoneypot, setWebsiteHoneypot] = useState("");
@@ -63,8 +68,10 @@ export function DemoEnquiryForm() {
 
     const parsed = demoEnquirySchema.safeParse({
       name,
-      contact,
+      email,
+      phone,
       businessName,
+      message,
       businessType,
       locations,
       websiteHoneypot,
@@ -74,8 +81,10 @@ export function DemoEnquiryForm() {
       const flattened = parsed.error.flatten().fieldErrors;
       setFieldErrors({
         name: flattened.name?.[0],
-        contact: flattened.contact?.[0],
+        email: flattened.email?.[0],
+        phone: flattened.phone?.[0],
         businessName: flattened.businessName?.[0],
+        message: flattened.message?.[0],
         businessType: flattened.businessType?.[0],
         locations: flattened.locations?.[0],
       });
@@ -109,8 +118,10 @@ export function DemoEnquiryForm() {
         if (payload.fieldErrors) {
           setFieldErrors({
             name: payload.fieldErrors.name?.[0],
-            contact: payload.fieldErrors.contact?.[0],
+            email: payload.fieldErrors.email?.[0],
+            phone: payload.fieldErrors.phone?.[0],
             businessName: payload.fieldErrors.businessName?.[0],
+            message: payload.fieldErrors.message?.[0],
             businessType: payload.fieldErrors.businessType?.[0],
             locations: payload.fieldErrors.locations?.[0],
           });
@@ -129,8 +140,10 @@ export function DemoEnquiryForm() {
           "Thank you. Your Saral Digital trial request has been submitted."
       );
       setName("");
-      setContact("");
+      setEmail("");
+      setPhone("");
       setBusinessName("");
+      setMessage("");
       setBusinessType("");
       setLocations("");
       submissionIdRef.current = null;
@@ -221,31 +234,57 @@ export function DemoEnquiryForm() {
 
       <div>
         <label
-          htmlFor="demo-contact"
+          htmlFor="demo-email"
           className="block text-sm font-semibold text-[#111827]"
         >
-          Phone Number or Email <span className="text-red-600">*</span>
+          Email Address
         </label>
         <input
-          id="demo-contact"
-          name="contact"
-          type="text"
-          required
-          value={contact}
-          onChange={(e) => setContact(e.target.value)}
-          placeholder="e.g., name@business.com or +91 98XXXXXXXX"
-          aria-invalid={Boolean(fieldErrors.contact)}
-          aria-describedby={
-            fieldErrors.contact ? "demo-contact-error" : undefined
-          }
+          id="demo-email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="e.g., name@business.com"
+          aria-invalid={Boolean(fieldErrors.email)}
+          aria-describedby={fieldErrors.email ? "demo-email-error" : undefined}
           className="mt-1.5 block w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#7D8796] focus:border-[#0A1F4D] focus:outline-none"
         />
-        {fieldErrors.contact && (
-          <p
-            id="demo-contact-error"
-            className="mt-1.5 text-xs font-medium text-red-600"
-          >
-            {fieldErrors.contact}
+        {fieldErrors.email && (
+          <p id="demo-email-error" className="mt-1.5 text-xs font-medium text-red-600">
+            {fieldErrors.email}
+          </p>
+        )}
+      </div>
+
+      <div>
+        <label
+          htmlFor="demo-phone"
+          className="block text-sm font-semibold text-[#111827]"
+        >
+          Phone Number
+        </label>
+        <input
+          id="demo-phone"
+          name="phone"
+          type="tel"
+          autoComplete="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          placeholder="e.g., +91 98XXXXXXXX"
+          aria-invalid={Boolean(fieldErrors.phone)}
+          aria-describedby={fieldErrors.phone ? "demo-phone-error" : undefined}
+          className="mt-1.5 block w-full rounded-[14px] border border-[#E8ECF3] bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#7D8796] focus:border-[#0A1F4D] focus:outline-none"
+        />
+        {fieldErrors.phone && (
+          <p id="demo-phone-error" className="mt-1.5 text-xs font-medium text-red-600">
+            {fieldErrors.phone}
+          </p>
+        )}
+        {!email && !phone && !fieldErrors.email && (
+          <p className="mt-1.5 text-xs text-[#7D8796]">
+            Please provide an email address or phone number.
           </p>
         )}
       </div>
@@ -278,6 +317,36 @@ export function DemoEnquiryForm() {
             className="mt-1.5 text-xs font-medium text-red-600"
           >
             {fieldErrors.businessName}
+          </p>
+        )}
+      </div>
+
+      <div>
+        <label
+          htmlFor="demo-message"
+          className="block text-sm font-semibold text-[#111827]"
+        >
+          Message
+        </label>
+        <textarea
+          id="demo-message"
+          name="message"
+          rows={4}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder="Tell us how we can help (optional)"
+          aria-invalid={Boolean(fieldErrors.message)}
+          aria-describedby={
+            fieldErrors.message ? "demo-message-error" : undefined
+          }
+          className="mt-1.5 block w-full resize-y rounded-[14px] border border-[#E8ECF3] bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#7D8796] focus:border-[#0A1F4D] focus:outline-none"
+        />
+        {fieldErrors.message && (
+          <p
+            id="demo-message-error"
+            className="mt-1.5 text-xs font-medium text-red-600"
+          >
+            {fieldErrors.message}
           </p>
         )}
       </div>

@@ -24,16 +24,25 @@ export const demoEnquirySchema = z.object({
     .trim()
     .min(2, "Please enter your full name (at least 2 characters).")
     .max(100, "Name must be 100 characters or fewer."),
-  contact: z
+  email: z
     .string()
     .trim()
-    .min(5, "Please enter a valid phone number or email address.")
-    .max(120, "Contact details must be 120 characters or fewer."),
+    .max(254, "Email must be 254 characters or fewer.")
+    .email("Please enter a valid email address.")
+    .or(z.literal("")),
+  phone: z
+    .string()
+    .trim()
+    .max(40, "Phone number must be 40 characters or fewer."),
   businessName: z
     .string()
     .trim()
     .min(2, "Please enter your business name.")
     .max(120, "Business name must be 120 characters or fewer."),
+  message: z
+    .string()
+    .trim()
+    .max(2000, "Message must be 2000 characters or fewer."),
   businessType: z.enum(businessTypes, {
     error: "Please select a business type.",
   }),
@@ -41,6 +50,14 @@ export const demoEnquirySchema = z.object({
     error: "Please select the number of locations.",
   }),
   websiteHoneypot: z.string().max(0).optional(),
+}).superRefine((data, context) => {
+  if (!data.email && !data.phone.trim()) {
+    context.addIssue({
+      code: "custom",
+      path: ["email"],
+      message: "Please enter an email address or phone number.",
+    });
+  }
 });
 
 export type DemoEnquiryInput = z.infer<typeof demoEnquirySchema>;

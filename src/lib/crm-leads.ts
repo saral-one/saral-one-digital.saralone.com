@@ -9,7 +9,6 @@ import {
   markCrmLeadOutboxSynced,
 } from "@/lib/db";
 import type { DemoEnquiryInput } from "@/lib/demo-schema";
-import { z } from "zod";
 
 const REQUEST_TIMEOUT_MS = 8_000;
 const CLAIM_LEASE_MS = 60_000;
@@ -19,15 +18,16 @@ export function createCrmLeadPayload(
   input: DemoEnquiryInput,
   idempotencyKey?: string
 ) {
-  const contactIsEmail = z.email().safeParse(input.contact).success;
   const externalId = createHash("sha256")
     .update(
       idempotencyKey
         ? `submission:${idempotencyKey}`
         : `payload:${JSON.stringify([
             input.name,
-            input.contact,
+            input.email,
+            input.phone,
             input.businessName,
+            input.message,
             input.businessType,
             input.locations,
           ])}`
@@ -37,12 +37,13 @@ export function createCrmLeadPayload(
   return {
     externalId,
     name: input.name,
-    phone: contactIsEmail ? "" : input.contact,
-    email: contactIsEmail ? input.contact : "",
+    phone: input.phone,
+    email: input.email,
     notes: [
       `Business name: ${input.businessName}`,
       `Business type: ${input.businessType}`,
       `Locations: ${input.locations}`,
+      ...(input.message ? [`Message: ${input.message}`] : []),
     ].join("\n"),
   };
 }
@@ -118,11 +119,18 @@ async function processCrmLead(
     });
     responseStatus = response.status;
     retryAfter = response.headers.get("Retry-After");
+    const responseText = await response.text();
+    const responseBody = parseCrmResponse(responseText);
+    console.info("[crm-leads] CRM API response", {
+      externalId,
+      status: response.status,
+      response: summarizeCrmResponse(responseBody, responseText),
+    });
 
     if (response.status === 200 || response.status === 201) {
       await markCrmLeadOutboxSynced(
         externalId,
-        await readCrmLeadId(response)
+        readCrmLeadId(responseBody)
       );
       return "synced";
     }
@@ -208,26 +216,74 @@ function parseRetryAfter(value: string | null): number | null {
   return Number.isNaN(retryAt) ? null : retryAt - Date.now();
 }
 
-async function readCrmLeadId(response: Response): Promise<string | null> {
+function parseCrmResponse(body: string): unknown {
   try {
-    const body: unknown = await response.json();
-    if (!body || typeof body !== "object") return null;
-    const record = body as Record<string, unknown>;
-    const lead = record.lead;
-    const leadRecord =
-      lead && typeof lead === "object"
-        ? (lead as Record<string, unknown>)
-        : undefined;
-    const id =
-      record.id ??
-      record.lead_id ??
-      record.leadId ??
-      leadRecord?.id ??
-      leadRecord?.lead_id;
-    return typeof id === "string" || typeof id === "number"
-      ? String(id)
-      : null;
+    return JSON.parse(body) as unknown;
   } catch {
     return null;
   }
+}
+
+function readCrmLeadId(body: unknown): string | null {
+  if (!isRecord(body)) return null;
+  const lead = isRecord(body.lead) ? body.lead : undefined;
+  const id =
+    body.id ??
+    body.lead_id ??
+    body.leadId ??
+    lead?.id ??
+    lead?.lead_id;
+  return typeof id === "string" || typeof id === "number"
+    ? String(id)
+    : null;
+}
+
+function summarizeCrmResponse(
+  body: unknown,
+  rawBody: string
+): Record<string, string | number | boolean> {
+  if (!isRecord(body)) {
+    return {
+      body: redactCrmText(rawBody).slice(0, 500),
+    };
+  }
+
+  const summary: Record<string, string | number | boolean> = {};
+  for (const key of [
+    "success",
+    "message",
+    "error",
+    "code",
+    "id",
+    "lead_id",
+    "leadId",
+  ]) {
+    const value = body[key];
+    if (typeof value === "string") {
+      summary[key] = redactCrmText(value).slice(0, 500);
+    } else if (typeof value === "number" || typeof value === "boolean") {
+      summary[key] = value;
+    }
+  }
+
+  const lead = isRecord(body.lead) ? body.lead : undefined;
+  const leadId = lead?.id ?? lead?.lead_id;
+  if (typeof leadId === "string" || typeof leadId === "number") {
+    summary.leadId = String(leadId);
+  }
+
+  if (Object.keys(summary).length === 0) {
+    summary.responseKeys = Object.keys(body).slice(0, 20).join(", ");
+  }
+  return summary;
+}
+
+function redactCrmText(value: string): string {
+  return value
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[redacted-email]")
+    .replace(/\+?\d[\d\s().-]{5,}\d/g, "[redacted-phone]");
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
 }

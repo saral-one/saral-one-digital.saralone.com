@@ -117,15 +117,32 @@ export async function POST(request: Request) {
         product: "Saral Digital",
         source: "digital.saralone.com",
         submittedAt: new Date().toISOString(),
+        fullName: parsed.data.name,
         name: parsed.data.name,
-        contact: parsed.data.contact,
+        email: parsed.data.email,
+        phone: parsed.data.phone,
+        contact: parsed.data.email || parsed.data.phone,
+        companyName: parsed.data.businessName,
         businessName: parsed.data.businessName,
+        message: parsed.data.message,
+        remark: [
+          `Business type: ${parsed.data.businessType}`,
+          `Locations: ${parsed.data.locations}`,
+        ].join("\n"),
         businessType: parsed.data.businessType,
         locations: parsed.data.locations,
       }),
     });
+    const webhookResponse: unknown = upstream.ok
+      ? await upstream.json()
+      : null;
+    const webhookReportedFailure =
+      webhookResponse !== null &&
+      typeof webhookResponse === "object" &&
+      "success" in webhookResponse &&
+      webhookResponse.success === false;
 
-    if (!upstream.ok) {
+    if (!upstream.ok || webhookReportedFailure) {
       if (submissionClaim === "claimed") {
         await markDemoSubmissionFailed(externalId).catch(() => {
           console.error("[demo] Could not release failed submission claim", {
