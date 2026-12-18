@@ -86,7 +86,6 @@ export function DemoEnquiryForm() {
     const submissionId = submissionIdRef.current ?? crypto.randomUUID();
     submissionIdRef.current = submissionId;
     setIsSubmitting(true);
-    trackLeadConversion();
 
     try {
       const response = await fetch("/api/demo", {
@@ -124,6 +123,7 @@ export function DemoEnquiryForm() {
         return;
       }
 
+      trackLeadConversion();
       setSuccessMessage(
         payload.message ||
           "Thank you. Your Saral Digital trial request has been submitted."

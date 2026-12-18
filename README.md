@@ -23,9 +23,13 @@ Standalone SaaS product website and Admin CMS for **Saral Digital** by **Saral O
 
 The existing `/api/demo` route continues to send its unchanged payload to the configured Google Sheets Apps Script webhook. After Sheets accepts the enquiry, the server persists a CRM outbox record in MySQL and attempts `POST {CRM_API_BASE_URL}/public/v1/leads` with exactly `name`, `phone`, `email`, and `external_id`. The CRM API key is used only by server-side code. A client-generated idempotency key and persistent server claim prevent duplicate submissions from reaching Sheets twice; the CRM `external_id` is derived from that key and reused for retries. The current form has one contact field: email addresses populate `email` and leave `phone` empty; phone numbers populate `phone` and leave `email` empty. Failed CRM requests are retained and retried with exponential backoff; HTTP 429 responses honor `Retry-After` when supplied. HTTP 409 is stored as a terminal duplicate because the CRM reports that the phone already exists.
 
+`DEMO_WEBHOOK_URL` must be set to the URL of the deployed Google Sheets Apps Script Web App that accepts the existing `/api/demo` POST payload. The deployment URL is intentionally not stored in source control; obtain it from the Apps Script deployment configuration. `DEMO_WEBHOOK_SECRET` is optional and is sent as `X-Webhook-Secret` only when the receiving script is configured to validate it.
+
 Configure these server-only variables in Hostinger (never prefix them with `NEXT_PUBLIC_`):
 
 ```env
+DEMO_WEBHOOK_URL=
+DEMO_WEBHOOK_SECRET=
 CRM_API_BASE_URL=
 CRM_API_KEY=
 CRM_RETRY_SECRET=
